@@ -1,0 +1,17 @@
+# Ling prototypes
+
+Design prototypes for Ling features, as plain static web pages hosted on GitHub Pages.
+
+**Live:** https://mike-lingapp.github.io/prototypes/ (internal index; pages carry `noindex`)
+
+| Folder | Prototype | Link |
+|---|---|---|
+| `grammar-gym/` | Grammar Gym versions A–F, incl. Useberry test pages | https://mike-lingapp.github.io/prototypes/grammar-gym/ |
+| `ling-wrapped/` | Ling Wrapped 2026 year recap (Rive animations; build scripts in `ling-wrapped/source/`) | https://mike-lingapp.github.io/prototypes/ling-wrapped/ |
+| `streak-comeback/` | Streak comeback flow draft (design I3) | https://mike-lingapp.github.io/prototypes/streak-comeback/ |
+
+Each new feature gets its own folder and a card on the root `index.html`. Old links stay working: nothing is moved or renamed without leaving a redirect.
+
+Older links from `mike-lingapp.github.io/ling-grammar-gym-test-2026/…` redirect here.
+
+Local preview: `python3 -m http.server 8000` from this folder, then open http://localhost:8000/.

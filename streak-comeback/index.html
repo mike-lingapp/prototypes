@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Streak Comeback Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e9eef1;--panel:#fff;--panel-line:#e0e7eb;--panel-ink:#29353d;--panel-muted:#5c788a;--chip:#f3f6f8;
+  --brand:#f90;--brand-deep:#e07a00;--ink:#3d505c;--muted:#5c788a;--line:#e0e7eb;--soft:#f9fafb;--blue:#006eb2;--green:#2bb673;
+  --note-bg:#fff7e6;--note-line:#ffd699;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1418;--panel:#152027;--panel-line:#24323b;--panel-ink:#dbe5eb;--panel-muted:#8fa6b4;--chip:#1c2a33;--note-bg:#2a2010;--note-line:#5c4316}}
+:root[data-theme="dark"]{--page:#0d1418;--panel:#152027;--panel-line:#24323b;--panel-ink:#dbe5eb;--panel-muted:#8fa6b4;--chip:#1c2a33;--note-bg:#2a2010;--note-line:#5c4316}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--panel-ink);font-family:'Noto Sans',system-ui,sans-serif}
+button{font:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.layout{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;min-height:100vh}
+.phone-wrap{flex:none;position:sticky;top:16px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;border-radius:44px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.22),0 0 0 10px #111;transform-origin:top left;user-select:none;color:var(--ink)}
+.panel{width:440px;max-width:100%;background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.panel h1{font:700 20px/1.3 Poppins,sans-serif;margin:0}
+.panel h2{font:700 12px/1.4 'Noto Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-muted);margin:0 0 8px}
+.panel p{margin:0;color:var(--panel-muted);font-size:14px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--panel-line);font-size:13px;color:var(--panel-ink)}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.seg button:focus-visible,.flow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.flow button{padding:4px 8px;border-radius:8px;border:1px dashed var(--panel-line);color:var(--panel-muted)}
+.flow button.on{border:1px solid var(--brand);color:var(--panel-ink);font-weight:600;background:var(--note-bg)}
+.flow button:disabled{opacity:.35;cursor:default}
+.flow .arr{color:var(--panel-muted)}
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{border-left:3px solid var(--brand);background:var(--chip);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;line-height:1.5}
+.note b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--panel-muted);margin-bottom:2px}
+.note.q{border-left-color:#d64545}
+.note.dev{border-left-color:var(--blue)}
+.note code{font-size:12px;background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+.row{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--panel-muted)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--panel-ink);cursor:pointer}
+.toggle input{accent-color:var(--brand);width:16px;height:16px}
+.reset{font-size:13px;color:var(--blue);text-decoration:underline;align-self:flex-start}
+@media (max-width:920px){.layout{flex-direction:column;align-items:center}.phone-wrap{position:relative;top:0}}
+
+/* ---------- inside the phone ---------- */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 15px Inter,system-ui,sans-serif}
+.status.light{color:#fff}
+.homebar{height:34px;flex:none;position:relative}
+.homebar i{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;transform:translateX(-50%)}
+.light .homebar i,.homebar.light i{background:#fff}
+.btn{width:100%;min-height:52px;border-radius:16px;padding:10px 16px;font:700 18px/1.4 'Noto Sans',sans-serif;transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn-brand{background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-deep)}
+.btn-ghost{color:var(--muted);min-height:44px;font-size:16px}
+.btn-line{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:8px;padding:8px 16px 0}
+.hot{outline:2px dashed rgba(255,153,0,.0);transition:outline-color .2s}
+.phone.hints .hot{outline-color:rgba(255,153,0,.9);outline-offset:3px}
+
+/* entry: device home screen */
+.wall{background:linear-gradient(160deg,#2c3e66,#5b4a8a 55%,#b0617c)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;padding:24px 18px;justify-items:center}
+.app-ic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#fff}
+.app-ic span{width:60px;height:60px;border-radius:14px;background:rgba(255,255,255,.22)}
+.app-ic.ling span{background:#fff;display:flex;align-items:center;justify-content:center}
+.lock-time{text-align:center;color:#fff;font:600 76px/1 'Poppins',sans-serif;margin-top:40px}
+.lock-date{text-align:center;color:rgba(255,255,255,.85);font-size:18px;margin-top:6px}
+.notif{margin:auto 12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px);border-radius:20px;padding:12px 14px;display:flex;gap:10px;text-align:left;color:#111}
+.notif .ic{width:38px;height:38px;border-radius:9px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px #0001}
+.notif .t{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.notif .t small{font-weight:400;color:#666}
+.notif .b{font-size:14px;line-height:1.35}
+.mail{background:#f2f2f7}
+.mail-top{padding:6px 16px 10px;font:700 28px Poppins,sans-serif;color:#111}
+.mail-card{margin:0 12px;background:#fff;border-radius:14px;overflow:hidden;text-align:left}
+.mail-hero{background:linear-gradient(135deg,#fff3dc,#ffe0b0);display:flex;align-items:center;justify-content:center;padding:28px 0}
+.mail-body{padding:16px;display:flex;flex-direction:column;gap:10px;color:#333;font-size:15px;line-height:1.45}
+.mail-from{font-size:13px;color:#888}
+
+/* app chrome */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px}
+.flag{width:32px;height:22px;border-radius:4px;background:linear-gradient(#c6363c 33%,#0c4076 33% 66%,#fff 66%);box-shadow:0 0 0 1px var(--line)}
+.chip{display:flex;align-items:center;gap:4px;font:700 16px Poppins,sans-serif;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.chip.off{color:#9fb1bd}
+.close{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--muted)}
+.close:focus-visible{outline:2px solid var(--blue)}
+.cb-body{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 24px 0;gap:14px;min-height:0}
+.cb-title{font:700 28px/1.2 Poppins,sans-serif;margin:0;color:var(--ink)}
+.cb-sub{font-size:17px;line-height:1.5;color:var(--muted);margin:0}
+.stat{width:100%;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;background:#fff}
+.stat .n{font:700 34px/1 Poppins,sans-serif;color:var(--ink)}
+.stat .l{font-size:14px;color:var(--muted);line-height:1.35}
+.tip{width:100%;background:#eef7fd;border-radius:14px;padding:12px 14px;display:flex;gap:10px;text-align:left;font-size:14px;line-height:1.45;color:#21506e}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:30px;height:30px;border-radius:50%;border:2px dashed #c5d2da;display:flex;align-items:center;justify-content:center;font:700 12px Poppins,sans-serif;color:#9fb1bd;font-style:normal}
+.dots i.on{background:var(--brand);border:2px solid var(--brand);color:#fff}
+.spacer{flex:1}
+.scrim{position:absolute;inset:0;background:rgba(17,24,29,.45);display:flex;align-items:flex-end;animation:fade .2s}
+.sheet{width:100%;background:#fff;border-radius:24px 24px 0 0;padding:10px 0 0;display:flex;flex-direction:column;gap:12px;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:#d5dee4;margin:0 auto}
+.sheet .in{padding:0 24px;display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}
+
+/* learn tab */
+.learn{background:var(--soft)}
+.unit{margin:6px 16px 0;border-radius:20px;background:linear-gradient(135deg,#ffb238,#ff8a00);color:#fff;padding:18px;display:flex;flex-direction:column;gap:6px}
+.unit small{opacity:.9;font-size:13px}
+.unit b{font:700 22px/1.2 Poppins,sans-serif}
+.card{margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.card .t{font-weight:700;font-size:15px;color:var(--ink)}
+.card .s{font-size:13px;color:var(--muted);line-height:1.4}
+.path{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:24px}
+.node{width:64px;height:64px;border-radius:50%;background:#e0e7eb;box-shadow:0 5px 0 #c5d2da}
+.node.cur{background:var(--brand);box-shadow:0 5px 0 var(--brand-deep)}
+.node:nth-child(2){transform:translateX(-40px)}.node:nth-child(3){transform:translateX(30px)}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:8px 0 0;background:#fff;font-size:11px;color:var(--muted)}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs i{width:24px;height:24px;border-radius:7px;background:#e0e7eb}
+.tabs .on{color:var(--brand)}.tabs .on i{background:var(--brand)}
+.toast{position:absolute;left:16px;right:16px;top:100px;background:#29353d;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;animation:fade .3s}
+
+/* lesson stub */
+.lbar{display:flex;align-items:center;gap:12px;padding:6px 16px}
+.lbar .track{flex:1;height:12px;border-radius:8px;background:#e0e7eb;overflow:hidden}
+.lbar .track i{display:block;height:100%;width:70%;background:var(--green);border-radius:8px}
+.lesson-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--muted)}
+.ph{width:100%;height:220px;border:2px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* celebration */
+.celebrate{background:radial-gradient(circle at 50% 35%,#fff3dc,#fff 60%)}
+.bignum{font:700 88px/1 Poppins,sans-serif;color:var(--brand)}
+.flame-anim{animation:ignite .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ignite{0%{transform:scale(.4);filter:grayscale(1);opacity:.4}60%{filter:grayscale(0)}100%{transform:none;opacity:1}}
+.flame-idle{animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.04) rotate(-1deg)}}
+.count{display:flex;align-items:center;gap:14px;font:700 40px Poppins,sans-serif;color:var(--ink)}
+.count s{color:#c5d2da;text-decoration-thickness:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone-wrap" id="phoneWrap"><div class="phone" id="phone"></div></div>
+  <aside class="panel" aria-label="Prototype controls and annotations">
+    <div>
+      <h1>Streak comeback · flow draft</h1>
+      <p style="margin-top:6px">Design I3 · CRM journeys D5 (streak comeback) and H1 (auto-renewal-off revival). Pick an entry point and a user state, then tap through the phone. Copy is a first draft.</p>
+    </div>
+    <div><h2>Entry point</h2><div class="seg" id="segEntry"></div></div>
+    <div><h2>User state</h2><div class="seg" id="segScenario"></div></div>
+    <div>
+      <h2>Version</h2><div class="seg" id="segVersion"></div>
+      <label class="toggle" style="margin-top:10px" id="saverWrap"><input type="checkbox" id="saver"> User still has a Streak Saver (v2 only)</label>
+    </div>
+    <div><h2>Flow</h2><div class="flow" id="flow"></div></div>
+    <div><h2>Notes for this screen</h2><div class="notes" id="notes"></div></div>
+    <div class="row" style="justify-content:space-between">
+      <label class="toggle"><input type="checkbox" id="hints"> Highlight tap targets</label>
+      <button class="reset" id="reset">Restart flow</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+/* ================= data ================= */
+const ENTRIES = {
+  app:   {label:'App open after break'},
+  push:  {label:'D5 win-back push'},
+  email: {label:'Win-back email'},
+  h1:    {label:'H1 auto-renew-off push'}
+};
+const SCENARIOS = {
+  standard:{label:'Lost a 12-day streak', lost:12, away:3,  first:false, comebacks:1},
+  first:   {label:'First-ever streak lost', lost:6, away:2,  first:true,  comebacks:1},
+  long:    {label:'Long absence (45 days)', lost:12, away:45, first:false, comebacks:1},
+  repeat:  {label:'Repeat comeback (3rd)', lost:4, away:2,  first:false, comebacks:3},
+  short:   {label:'Short streak (2 days)', lost:2, away:2,  first:false, comebacks:1}
+};
+const VERSIONS = {v1:'v1 · Restart (Q4)', v2:'v2 · Recover (Q1 2027)'};
+const S = {entry:'app', scenario:'standard', version:'v1', saver:true, screen:'entry', result:null};
+
+/* ================= helpers ================= */
+let gid=0;
+function flame(size=96, lit=true, cls=''){
+  const id='g'+(++gid);
+  const o1=lit?'#FFB238':'#DDE5EA', o2=lit?'#FF6A00':'#C5D2DA', inner=lit?'#FFE08A':'#F3F6F8';
+  return `<svg class="${cls}" width="${size}" height="${size*1.2}" viewBox="0 0 64 77" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o1}"/><stop offset="1" stop-color="${o2}"/></linearGradient></defs>
+    <path d="M32 2c4 16 22 24 22 46a22 22 0 0 1-44 0c0-10 5-17 10-22 1 8 5 12 9 13C27 28 26 14 32 2z" fill="url(#${id})"/>
+    <path d="M32 40c3 6 10 9 10 18a10 10 0 0 1-20 0c0-6 4-10 6-12 1 4 3 5 4 5-1-4-1-8 0-11z" fill="${inner}"/></svg>`;
+}
+const logo = s => `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f90"/><text x="20" y="27" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="18" fill="#fff">L</text></svg>`;
+const status = (light) => `<div class="status ${light?'light':''}"><span>9:41</span><span>●●● ▮</span></div>`;
+const homebar = (light) => `<div class="homebar ${light?'light':''}"><i></i></div>`;
+const sc = () => SCENARIOS[S.scenario];
+function variant(){
+  const s=S.scenario;
+  if(s==='short') return 'none';
+  if(S.version==='v2' && s!=='repeat') return S.saver ? 'restore' : 'winback';
+  return s; // standard | first | long | repeat
+}
+
+/* ================= screens ================= */
+function scrEntry(){
+  const e=S.entry, s=sc();
+  if(e==='app') return `<div class="scr wall">${status(true)}
+    <div class="grid">${Array.from({length:11},()=>`<div class="app-ic"><span></span>App</div>`).join('')}
+    <button class="app-ic ling hot" data-go="open" aria-label="Open Ling"><span>${logo(44)}</span>Ling</button></div>
+    <div class="spacer"></div>${homebar(true)}</div>`;
+  if(e==='email') return `<div class="scr mail">${status(false)}<div class="mail-top">Inbox</div>
+    <div class="mail-card"><div class="mail-hero">${flame(70,false)}</div>
+    <div class="mail-body"><div class="mail-from">Ling · ${s.away} days ago</div>
+    <b style="font-size:18px">Your ${s.lost}-day streak is one lesson away</b>
+    <span>You built it once, you can build it again. A 5-minute lesson today gets your flame going.</span>
+    <button class="btn btn-brand hot" data-go="open">Restart my streak</button></div></div>
+    <div class="spacer"></div>${homebar(false)}</div>`;
+  const push = e==='push'
+    ? {t:'Your flame misses you 🔥', b:`You had a ${s.lost}-day streak. One quick lesson starts a new one.`}
+    : {t:'Before your Premium ends…', b:'Pick up where you left off. Your streak is one lesson away.'};
+  return `<div class="scr wall">${status(true)}<div class="lock-time">9:41</div><div class="lock-date">Thursday, 26 November</div>
+    <button class="notif hot" data-go="open"><span class="ic">${logo(30)}</span><span style="flex:1"><span class="t">LING<small>now</small></span><span class="b"><b>${push.t}</b><br>${push.b}</span></span></button>
+    ${homebar(true)}</div>`;
+}
+
+function learnTab(streak, extra=''){
+  const on = streak>0;
+  return `<div class="scr learn">${status(false)}
+    <div class="topbar"><span class="flag" aria-label="Serbian"></span>
+      <span class="chip ${on?'':'off'}" aria-label="Streak ${streak} days">${flame(18,on)} ${streak}</span>
+      <span class="chip" style="color:#2f80ed">💎 120</span></div>
+    <div class="unit"><small>UNIT 4 · LESSON 3</small><b>At the café</b></div>
+    ${extra}
+    <div class="path"><div class="node"></div><div class="node cur hot" role="button" tabindex="0" data-go="lesson" aria-label="Start lesson"></div><div class="node"></div></div>
+    <div class="tabs"><span class="on"><i></i>Learn</span><span><i></i>Review</span><span><i></i>AI Tutor</span><span><i></i>Profile</span></div>${homebar(false)}</div>`;
+}
+
+function scrComeback(){
+  const s=sc(), v=variant();
+  if(v==='none') return learnTab(0, `<div class="toast">No comeback screen: streak was under 3 days. App opens on Learn as usual.</div>`);
+  const top = `${status(false)}<div class="topbar"><span></span><span class="chip off">${flame(18,false)} 0</span><button class="close hot" data-go="dismiss" aria-label="Close">✕</button></div>`;
+  if(v==='repeat') return learnTab(0) + `<div class="scrim"><div class="sheet" role="dialog" aria-label="Streak comeback">
+    <div class="grab"></div><div class="in">${flame(64,false)}
+    <h2 class="cb-title" style="font-size:24px">Ready for round ${s.comebacks}?</h2>
+    <p class="cb-sub" style="font-size:16px">Streaks stick when practice has a set time. Pick one and we'll remind you.</p></div>
+    <div class="stack"><button class="btn btn-brand hot" data-go="lesson">Start a lesson</button>
+    <button class="btn btn-line hot" data-go="reminder">Set a daily reminder</button>
+    <button class="btn btn-ghost hot" data-go="dismiss">Not now</button></div>${homebar(false)}</div></div>`;
+
+  let body='', ctas='';
+  if(v==='standard'){
+    body=`${flame(110,false,'flame-idle')}
+      <h2 class="cb-title">Your streak took a break</h2>
+      <p class="cb-sub">You kept going for ${s.lost} days in a row. That's proof you can do it. One lesson today starts a new streak.</p>
+      <div class="stat">${flame(34,true)}<div><div class="n">${s.lost} days</div><div class="l">Your best streak. Can you beat it?</div></div></div>`;
+    ctas=`<button class="btn btn-brand hot" data-go="lesson">Start a new streak</button><button class="btn btn-ghost hot" data-go="dismiss">Not now</button>`;
+  } else if(v==='first'){
+    body=`${flame(110,false,'flame-idle')}
+      <h2 class="cb-title">Streaks break. Learners keep going.</h2>
+      <p class="cb-sub">Your first streak lasted ${s.lost} days. Finish one lesson to light a new one.</p>
+      <div class="tip"><span>🛡️</span><span><b>Tip:</b> Streak Savers cover a missed day for you automatically. You can hold up to 2. Earn them by keeping your streak going.</span></div>`;
+    ctas=`<button class="btn btn-brand hot" data-go="lesson">Start a new streak</button><button class="btn btn-ghost hot" data-go="dismiss">Not now</button>`;
+  } else if(v==='long'){
+    body=`<div style="font-size:84px;line-height:1">👋</div>
+      <h2 class="cb-title">Welcome back!</h2>
+      <p class="cb-sub">It's been a while. Your Serbian is still here. Warm up with a quick 3-minute refresher, then carry on.</p>
+      <div class="stat">${flame(34,false)}<div><div class="n" style="font-size:22px">Best streak: ${s.lost} days</div><div class="l">A new streak starts with today's lesson.</div></div></div>`;
+    ctas=`<button class="btn btn-brand hot" data-go="lesson">Start a refresher</button><button class="btn btn-ghost hot" data-go="lesson">Continue Unit 4</button>`;
+  } else if(v==='restore'){
+    body=`${flame(110,false,'flame-idle')}
+      <h2 class="cb-title">Save your ${s.lost}-day streak</h2>
+      <p class="cb-sub">You missed a day, but you have a Streak Saver. Use it to bring your streak back.</p>
+      <div class="stat"><span style="font-size:30px">🛡️</span><div><div class="n" style="font-size:22px">1 Streak Saver left</div><div class="l">Using it restores ${s.lost} days.</div></div></div>`;
+    ctas=`<button class="btn btn-brand hot" data-go="restore">Restore my streak</button><button class="btn btn-ghost hot" data-go="lesson">Start fresh instead</button>`;
+  } else if(v==='winback'){
+    body=`${flame(100,false,'flame-idle')}
+      <h2 class="cb-title">Win back your ${s.lost}-day streak</h2>
+      <p class="cb-sub">Learn 7 days in a row and we'll bring your old streak back.</p>
+      <div class="dots">${[1,2,3,4,5,6,7].map(n=>`<i>${n}</i>`).join('')}</div>`;
+    ctas=`<button class="btn btn-brand hot" data-go="lesson">Start day 1</button><button class="btn btn-ghost hot" data-go="dismiss">Not now</button>`;
+  }
+  return `<div class="scr" role="dialog" aria-label="Streak comeback">${top}<div class="cb-body">${body}<div class="spacer"></div></div>
+    <div class="stack">${ctas}</div>${homebar(false)}</div>`;
+}
+
+function scrRestored(){
+  const s=sc();
+  return `<div class="scr celebrate">${status(false)}<div class="cb-body" style="justify-content:center">
+    ${flame(120,true,'flame-anim')}
+    <div class="count"><s>0</s> → <span>${s.lost}</span></div>
+    <h2 class="cb-title">Streak restored!</h2>
+    <p class="cb-sub">Your ${s.lost}-day streak is back. Do a lesson today to make it ${s.lost+1}.</p></div>
+    <div class="stack"><button class="btn btn-brand hot" data-go="lesson">Keep it going</button><button class="btn btn-ghost hot" data-go="later">Later</button></div>${homebar(false)}</div>`;
+}
+
+function scrLesson(){
+  return `<div class="scr">${status(false)}<div class="lbar"><button class="close" aria-label="Quit lesson" data-go="dismiss">✕</button><span class="track"><i></i></span></div>
+    <div class="lesson-mid"><div class="ph">Existing lesson flow (not in scope)</div><span>Comeback CTA opens the user's next lesson. Refresher opens a Review session.</span></div>
+    <div class="stack"><button class="btn btn-brand hot" data-go="celebrate">Finish lesson ▶</button></div>${homebar(false)}</div>`;
+}
+
+function scrCelebrate(){
+  const s=sc(), v=variant(), restored=S.result==='restored';
+  const day = restored ? s.lost+1 : 1;
+  let msg = restored ? `${day} days and counting. See you tomorrow!` : 'New streak started. Come back tomorrow for day 2.';
+  let extra='';
+  if(v==='winback' && !restored){ msg='Day 1 of 7 done. 6 more days to win back your old streak.';
+    extra=`<div class="dots">${[1,2,3,4,5,6,7].map(n=>`<i class="${n===1?'on':''}">${n===1?'✓':n}</i>`).join('')}</div>`; }
+  if(S.scenario==='standard' && v==='standard') msg += ` ${s.lost-1} more days to beat your best.`;
+  return `<div class="scr celebrate">${status(false)}<div class="cb-body" style="justify-content:center">
+    ${flame(130,true,'flame-anim')}<div class="bignum">${day}</div>
+    <h2 class="cb-title">${day===1?'Day 1!':'Streak extended!'}</h2><p class="cb-sub">${msg}</p>${extra}</div>
+    <div class="stack"><button class="btn btn-brand hot" data-go="home">Continue</button></div>${homebar(false)}</div>`;
+}
+
+function scrHome(){
+  const s=sc(), v=variant();
+  if(S.result==='dismissed') return learnTab(0, `<div class="card hot" role="button" tabindex="0" data-go="lesson">${flame(36,false)}<div><div class="t">Start a streak today</div><div class="s">One lesson lights your flame.</div></div></div>`);
+  if(S.result==='reminder') return learnTab(0, `<div class="toast">✓ Daily reminder set for 8:00 PM</div>`);
+  const day = S.result==='restored'||S.result==='restoredLater' ? s.lost + (S.result==='restored'?1:0) : 1;
+  let extra='';
+  if(v==='winback' && S.result!=='restored') extra=`<div class="card">${flame(36,true)}<div style="flex:1"><div class="t">Win-back: day 1 of 7</div><div class="s">Keep going to restore your ${s.lost}-day streak.</div></div></div>`;
+  return learnTab(day, extra);
+}
+
+function scrReminder(){
+  return learnTab(0) + `<div class="scrim"><div class="sheet" role="dialog" aria-label="Daily reminder"><div class="grab"></div>
+    <div class="in"><h2 class="cb-title" style="font-size:22px">When should we remind you?</h2>
+    <div class="seg" style="justify-content:center">${['8:00 AM','12:30 PM','8:00 PM'].map((t,i)=>`<span class="chip" style="${i===2?'border-color:#f90;color:#e07a00':''}">${t}</span>`).join('')}</div></div>
+    <div class="stack"><button class="btn btn-brand hot" data-go="reminderSet">Save reminder</button><button class="btn btn-ghost hot" data-go="lesson">Skip, start a lesson</button></div>${homebar(false)}</div></div>`;
+}
+
+const SCREENS = {entry:scrEntry, comeback:scrComeback, restored:scrRestored, lesson:scrLesson, celebrate:scrCelebrate, home:scrHome, reminder:scrReminder};
+
+/* ================= navigation ================= */
+function go(action){
+  const map = {
+    open:()=>{S.screen='comeback'},
+    dismiss:()=>{S.result='dismissed';S.screen='home'},
+    lesson:()=>{if(S.result!=='restored')S.result=null;S.screen='lesson'},
+    restore:()=>{S.result='restored';S.screen='restored'},
+    later:()=>{S.result='restoredLater';S.screen='home'},
+    celebrate:()=>{S.screen='celebrate'},
+    home:()=>{S.screen='home'},
+    reminder:()=>{S.screen='reminder'},
+    reminderSet:()=>{S.result='reminder';S.screen='home'}
+  };
+  (map[action]||(()=>{}))(); render();
+}
+
+/* ================= annotations ================= */
+function notes(){
+  const s=sc(), v=variant(), N=[];
+  const add=(t,h,cls='')=>N.push(`<div class="note ${cls}"><b>${t}</b>${h}</div>`);
+  if(S.screen==='entry'){
+    if(S.entry==='app') add('Trigger','First app open after the streak reset. The sync response carries the lost streak length (<code>lost_streak</code>) once, so the client must decide and show the screen on that sync.');
+    if(S.entry==='push') add('Trigger','CRM journey <b>D5</b>. Push opens the <code>streak_comeback</code> deep-link destination (LING-13245, done). Push copy here is a placeholder for CRM to own.');
+    if(S.entry==='email') add('Trigger','Win-back email CTA uses the same <code>streak_comeback</code> destination via OneLink. Email copy is placeholder.');
+    if(S.entry==='h1') add('Trigger','Auto-renewal-off journey <b>H1</b> revival touch lands on the same screen. Keep the screen free of paywall/upsell so H1 does not feel like a sales trap.');
+    if(S.entry!=='app') add('Question','Lost streak length is <b>not persisted</b> today (LING-13246). A push tapped days later can\'t show "12 days" unless backend stores it. Fallback copy without the number is needed for v1.','q');
+    add('Dev','Fire <code>deep_link_clicked</code> with <code>destination=streak_comeback</code> for push/email entries.','dev');
+  }
+  if(S.screen==='comeback'){
+    if(v==='none'){ add('Rule (proposal)','Don\'t show the comeback screen if the lost streak was under <b>3 days</b>. Not much to mourn; a full screen feels heavy.'); add('Question','Agree the threshold with Lisa/product: 3 days? LING-13246 uses 5+ for the restore offer.','q'); }
+    else {
+      const tone={standard:'Warm, no guilt. Never "you lost" or "you failed". Celebrate the old number as proof, then make the next step tiny (one lesson).',
+        first:'First loss is the riskiest moment for churn. Normalise it and teach Streak Savers so the next streak lasts longer.',
+        long:'After 14+ days away the streak isn\'t the point. Lead with welcome back, offer a low-effort refresher (Review), keep the old best small.',
+        repeat:'3rd+ comeback in 60 days: a full screen every time becomes nagging. Use a bottom sheet over Learn and push a reminder time, the habit fix.',
+        restore:'v2: user can spend a Streak Saver to restore an already lost streak (LING-13246, Q1 2027 candidate, ~8 pts).',
+        winback:'v2: no saver left. Offer the 7-day win-back challenge (LING-13975, idea stage) instead of a restore.'}[v];
+      add('Tone & goal', tone);
+      const rule={standard:'Variant <b>standard</b>: lost streak ≥ 3, away < 14 days, has lost a streak before.',
+        first:'Variant <b>first</b>: user never lost a 3+ day streak before. Needs a flag (client or backend).',
+        long:'Variant <b>long absence</b>: days away ≥ 14 (proposal).',
+        repeat:'Variant <b>repeat</b>: 3rd+ comeback screen in 60 days.',
+        restore:'Variant <b>restore</b>: v2, lost streak ≥ 5, saver available.',
+        winback:'Variant <b>win-back</b>: v2, lost streak ≥ 5, no saver.'}[v];
+      add('Show rule (proposal)', rule + ' Show once per lost streak. Priority over other launch modals, except forced update.');
+      add('Primary CTA', v==='restore'?'"Restore my streak" → restore call → confirmation → lesson.':v==='long'?'"Start a refresher" opens a short Review session; secondary continues the current unit.':'Opens the next lesson directly (no Home stop). Streak becomes 1 on lesson finish, as today.');
+      if(v==='restore') add('Question','Today savers are consumed even when they can\'t prevent a reset. v2 needs backend to keep them so this offer is possible.','q');
+      if(v==='winback') add('Question','Win-back needs a "challenge in progress" state on Home and a rule for missing a day during the 7.','q');
+      add('Dev events','<code>streak_comeback_viewed</code> {entry, variant, lost_streak, days_away}<br><code>streak_comeback_cta_tapped</code> {action}<br><code>streak_comeback_dismissed</code>','dev');
+    }
+  }
+  if(S.screen==='restored') add('Dev','Restore = mark missed day(s) as saver-covered in streak-service, so it survives the next recompute. <code>current_streak</code> OneSignal tag updates on next sync.','dev');
+  if(S.screen==='lesson') add('Scope','Lesson itself is existing UI. Comeback only decides where the CTA lands.');
+  if(S.screen==='celebrate'){ add('Visual','Flame ignites from grey to orange. Reuse the milestone celebration (I2) pattern and motion so the streak set feels like one system.'); add('Question','Should Day 1 after a comeback differ from a normal Day 1? Draft: yes, it mentions the old best.','q'); }
+  if(S.screen==='home'){
+    if(S.result==='dismissed') add('Dismiss','"Not now" or ✕ goes to Learn with a soft "Start a streak today" card. Don\'t show the screen again for this lost streak.');
+    else if(S.result==='reminder') add('Repeat comeback','Reminder set from the sheet. Uses existing reminder settings (deep-link destination planned in LING-13245).');
+    else add('End state','Streak chip on Learn shows the new value. Flow complete.');
+  }
+  if(S.screen==='reminder') add('Repeat comeback','Lightweight reminder time picker. Could reuse the Reminder settings screen instead of a new sheet.');
+  return N.join('');
+}
+
+/* ================= render ================= */
+const FLOW = ['entry','comeback','restored','lesson','celebrate','home'];
+const FLOW_LABEL = {entry:'Entry',comeback:'Comeback',restored:'Restored',lesson:'Lesson',celebrate:'Celebration',home:'Learn tab',reminder:'Reminder'};
+function seg(el, obj, key){
+  el.innerHTML = Object.entries(obj).map(([k,v])=>`<button data-k="${k}" aria-pressed="${S[key]===k}">${typeof v==='string'?v:v.label}</button>`).join('');
+  el.onclick = e=>{const b=e.target.closest('button'); if(!b)return; S[key]=b.dataset.k; S.screen='entry'; S.result=null; render();};
+}
+function render(){
+  gid=0;
+  seg(document.getElementById('segEntry'), ENTRIES, 'entry');
+  seg(document.getElementById('segScenario'), SCENARIOS, 'scenario');
+  seg(document.getElementById('segVersion'), VERSIONS, 'version');
+  document.getElementById('saverWrap').style.opacity = S.version==='v2'?1:.4;
+  document.getElementById('saver').disabled = S.version!=='v2';
+  document.getElementById('saver').checked = S.saver;
+  const phone=document.getElementById('phone');
+  phone.innerHTML = SCREENS[S.screen]();
+  const steps = FLOW.filter(f=> f!=='restored' || variant()==='restore');
+  if(variant()==='repeat') steps.splice(2,0,'reminder');
+  document.getElementById('flow').innerHTML = steps.map((f,i)=>`${i?'<span class="arr">→</span>':''}<button class="${S.screen===f?'on':''}" data-step="${f}">${FLOW_LABEL[f]}</button>`).join('');
+  document.getElementById('notes').innerHTML = notes();
+}
+document.getElementById('phone').addEventListener('click', e=>{const t=e.target.closest('[data-go]'); if(t) go(t.dataset.go);});
+document.getElementById('phone').addEventListener('keydown', e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.go){e.preventDefault();go(e.target.dataset.go);}});
+document.getElementById('flow').addEventListener('click', e=>{const b=e.target.closest('[data-step]'); if(!b)return; S.screen=b.dataset.step; if(S.screen==='restored')S.result='restored'; else if(S.screen==='entry'||S.screen==='comeback')S.result=null; render();});
+document.getElementById('saver').onchange = e=>{S.saver=e.target.checked; S.screen='entry'; S.result=null; render();};
+document.getElementById('hints').onchange = e=>document.getElementById('phone').classList.toggle('hints', e.target.checked);
+document.getElementById('reset').onclick = ()=>{S.screen='entry'; S.result=null; render();};
+
+function fit(){
+  const wrap=document.getElementById('phoneWrap'), phone=document.getElementById('phone');
+  const narrow = innerWidth<=920;
+  const availW = narrow ? innerWidth-32 : innerWidth-32-24-460;
+  const availH = narrow ? 2000 : innerHeight-32;
+  const k = Math.min(1, (availW-20)/390, (availH-20)/844);
+  phone.style.transform=`scale(${k})`;
+  wrap.style.width=(390*k)+'px'; wrap.style.height=(844*k)+'px';
+}
+addEventListener('resize', fit); fit(); render();
+</script>
+</body>
+</html>
