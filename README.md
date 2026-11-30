@@ -6,7 +6,7 @@ Design prototypes for Ling features, as plain static web pages hosted on GitHub 
 
 | Folder | Prototype | Link |
 |---|---|---|
-| `grammar-gym/` | Grammar Gym versions A–F, incl. Useberry test pages | https://mike-lingapp.github.io/prototypes/grammar-gym/ |
+| `grammar-gym/` | Grammar Gym versions A–G, incl. Useberry test pages | https://mike-lingapp.github.io/prototypes/grammar-gym/ |
 | `ling-wrapped/` | Ling Wrapped 2026 year recap (Rive animations; build scripts in `ling-wrapped/source/`) | https://mike-lingapp.github.io/prototypes/ling-wrapped/ |
 | `streak-comeback/` | Streak comeback flow draft (design I3) | https://mike-lingapp.github.io/prototypes/streak-comeback/ |
 

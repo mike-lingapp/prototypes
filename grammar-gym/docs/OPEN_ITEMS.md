@@ -18,6 +18,8 @@
 
 ## Lokalise
 
+- New in G: `txt_grammar_gym_feedback_help` = "For help, tap on the info icon to learn more about the rules." (added by Mike).
+
 - Proposed keys from October: `reference/lokalise-proposed-keys-oct-2026.md` (project "Ling Label").
 - New in F: `txt_grammar_gym_lane_sort_time_up_hint` = "Sort the rest of the cards before the time runs out."
 - Form Forge hints introduced in E (not keyed yet): "Look at who the sentence is about. Tap ⓘ for the rule." / "Check the noun's gender first, then pick the ending. Tap ⓘ for the rule."
@@ -27,7 +29,7 @@
 
 ## Things not to "fix"
 
-- Answers are deliberately hidden after mistakes and on Time's up (F).
+- Answers are deliberately hidden after mistakes and on Time's up (F). G shows the content `feedback` only when practising after Out of lives.
 - The settings cog's "Prototype settings" sheet is test-only by design.
 - `?lang=` is ignored on E/F (Serbian only) and on test pages that start with a picker.
 - A–C use a 402 × 874 frame; D–F 390 × 844. Don't unify unless asked.

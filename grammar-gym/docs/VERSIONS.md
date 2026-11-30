@@ -2,7 +2,7 @@
 
 Each version is one root component (`GymFlow*`) plus an entry page for internal use (`<letter>/`) and one for participants (`test-<letter>/`). Test pages run with `mode: 'test'`.
 
-Frame size: A–C are 402 × 874; D–F are 390 × 844 (1:1 with Figma).
+Frame size: A–C are 402 × 874; D–G are 390 × 844 (1:1 with Figma).
 
 ## Summary
 
@@ -14,6 +14,7 @@ Frame size: A–C are 402 × 874; D–F are 390 × 844 (1:1 with Figma).
 | D | `GymFlowD` | C on the Figma navigation: Learn tab tile → sheet → Learn the rule → 4 exercises → Results → Complete → tile completed | sr cz it (flag) | Learn tab |
 | E | `GymFlowE` | D with real Serbian Ling Studio content, 5 Gyms (one per tile) | sr | Learn tab |
 | F | `GymFlowF` | E + new timer rule (time-out costs a life, Time's up can be retried) | sr | Learn tab |
+| G | `GymFlowG` | F + error feedback in Form Forge (generic help line with lives left; content feedback when practising after Out of lives) | sr | Learn tab |
 
 URL hash per screen (for Useberry success URLs): `#learn-tab`, `#review-tab`, `#grammar-exercises` (E/F Gym list), `#language-picker`, `#learn-the-rule`, `#start`, `#game-1` … `#game-N`, `#results`, `#complete`.
 
@@ -27,8 +28,9 @@ URL hash per screen (for Useberry success URLs): `#learn-tab`, `#review-tab`, `#
 | D | GymFlowD, LearnD, ReviewD, ProtoLanguageD, ProtoGrammarD, ProtoStartD, ProtoFormForgeD, ProtoLaneSortD, ProtoResultsD, ProtoCompleteD, GymHeaderD, GymInfoSheetD, GymTimerRingD |
 | E | GymFlowE, GymListE, LearnD, ReviewD, ProtoGrammarE, ProtoStartE, ProtoFormForgeE, ProtoLaneSortD, ProtoResultsE, ProtoCompleteD, GymHeaderD, GymInfoSheetD, GymTimerRingD |
 | F | GymFlowF, GymListE, LearnD, ReviewD, ProtoGrammarE, ProtoStartE, ProtoFormForgeF, ProtoLaneSortF, ProtoResultsE, ProtoCompleteD, GymHeaderD, GymInfoSheetD, GymTimerRingD |
+| G | GymFlowG, GymListE, LearnD, ReviewD, ProtoGrammarE, ProtoStartE, ProtoFormForgeG, ProtoLaneSortF, ProtoResultsE, ProtoCompleteD, GymHeaderD, GymInfoSheetD, GymTimerRingD |
 
-Shared-component warnings: `ProtoLaneSortD` is used by D **and** E; `GymHeaderD`, `GymInfoSheetD`, `GymTimerRingD`, `LearnD`, `ReviewD`, `ProtoCompleteD` by D, E and F; `ProtoGrammar`, `GymInfoSheet`, `GymTimerRing`, `ProtoLearn`, `ProtoReview`, `ProtoComplete` by A, B and C.
+Shared-component warnings: `ProtoLaneSortD` is used by D **and** E; `GymHeaderD`, `GymInfoSheetD`, `GymTimerRingD`, `LearnD`, `ReviewD`, `ProtoCompleteD` by D, E, F and G; `ProtoLaneSortF`, `ProtoGrammarE`, `ProtoStartE`, `ProtoResultsE`, `GymListE` by F and G (E too for the E ones); `ProtoGrammar`, `GymInfoSheet`, `GymTimerRing`, `ProtoLearn`, `ProtoReview`, `ProtoComplete` by A, B and C.
 
 ## Rules that hold across versions
 
@@ -71,8 +73,15 @@ Noun gender in Serbian, Czech, Italian. Lane Sort, Form Forge, Case Dial, Gender
 - Form Forge: title from `mode` ("Choose the correct word" / "Choose the correct ending"); in ending mode the stem sits in the sentence next to the gap, "-" shows as "no ending"; capitalises a gap at sentence start; "Meaning:" uses `translation`; the Try again hint is a fixed line per mode (never the answer).
 - Learn the rule: card 1 = section 1, card 2 = section 2 (rule, table, example box, tips). Each game's ⓘ opens its section's card.
 
-### F (`f/`, `test-f/`) — latest
+### F (`f/`, `test-f/`)
 E plus the timer rule:
 - Time running out costs a life. "Time's up" panel: label "Try again" + hint, text button **Continue**, primary **Try again**. No answer is shown. Try again refills the clock (same sentence in Form Forge; sorted cards stay in Lane Sort). Last life → Out of lives (same rules as before).
 - Form Forge: if an answer is in the gap but not checked when time runs out, it is checked automatically — right = "Excellent!" with no life lost; wrong = Time's up (life lost).
 - Continue on Time's up leaves the exercise, keeping the lives left (assumption — confirm with Mike).
+
+### G (`g/`, `test-g/`) — latest
+F plus error feedback in Form Forge (Figma Ling App Layouts, Grammar exercises: Form Forge 11 and 13). Lane Sort unchanged from F.
+- Wrong answer with lives left: "Not quite", label "Try again", line "For help, tap on the info icon to learn more about the rules." (Lokalise `txt_grammar_gym_feedback_help`). No answer, no rule hint, no Continue; only Try again.
+- Out of lives: unchanged (Continue / Try again; Try again = practice, not scored).
+- Wrong answer while practising (after Out of lives): "Not quite", label "Try again", line = the sentence's `feedback` column from the Serbian Ling Studio sheet; Continue + Try again.
+- Time's up: unchanged from F (per-mode hint).

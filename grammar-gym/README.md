@@ -1,11 +1,12 @@
 # Grammar Gym prototypes (for remote testing)
 
-Grammar Gym prototype versions A–F as a plain static website, part of the `prototypes` repo. Live at https://mike-lingapp.github.io/prototypes/grammar-gym/. No build step, no server code. Full docs (versions, architecture, hosting, content) are in `docs/`.
+Grammar Gym prototype versions A–G as a plain static website, part of the `prototypes` repo. Live at https://mike-lingapp.github.io/prototypes/grammar-gym/. No build step, no server code. Full docs (versions, architecture, hosting, content) are in `docs/`.
 
 | Link (after hosting) | What it is |
 |---|---|
 | `…/test-a/` | **Useberry test A**: opens on the language picker (6 languages), no Learn/Review tabs |
 | `…/test-b/` | **Useberry test B**: opens on the language picker (Serbian, Czech, Italian), no Learn/Review tabs |
+| `…/test-g/` | **Useberry test G**: F with error feedback in Form Forge. A mistake with lives left shows "For help, tap on the info icon to learn more about the rules." (no answer, no Continue); after Out of lives, practising mistakes show the sentence's content feedback |
 | `…/test-f/` | **Useberry test F**: E with the new timer rule. Time-out costs a life; Time's up offers Try again (clock refills) or Continue; the answer is never shown. Form Forge checks an answer left in the gap when time runs out |
 | `…/test-e/` | **Useberry test E**: D's flow with the Serbian Ling Studio content. Learn tab tile = Gym 1 (Unit 2); Review › Grammar Gym lists all 5 Gyms (Units 2, 4, 6, 8, 10). Serbian only |
 | `…/test-d/` | **Useberry test D**: Figma navigation. Starts on the Learn tab; Grammar Gym tile > sheet > Learn the rule > 4 exercises > Results > Complete > tile marked completed. Flag switches sr / cz / it. Reload resets |
@@ -39,7 +40,7 @@ Pages updates in 1–2 minutes. Avoid updating while a test session is running.
 
 ## Useberry
 
-- **Tracking code:** in Useberry, copy the website snippet and paste it into the `<head>` of `test-a/index.html`, `test-b/index.html`, `test-c/index.html`, `test-d/index.html`, `test-e/index.html` and `test-f/index.html` (and `a/`, `b/` if you test those too)
+- **Tracking code:** in Useberry, copy the website snippet and paste it into the `<head>` of `test-a/index.html`, `test-b/index.html`, `test-c/index.html`, `test-d/index.html`, `test-e/index.html`, `test-f/index.html` and `test-g/index.html` (and `a/`, `b/` if you test those too)
   (look for the comment `USEBERRY SNIPPET`). Edit the files on GitHub with the pencil icon, then commit.
 - **Task success by URL:** the address changes as the participant moves through the lesson, for example
   `#language-picker` (A–C) or `#learn-tab` (D–F) → `#learn-the-rule` → `#start` → `#game-1` … → `#results` → `#complete`.
@@ -49,7 +50,7 @@ Pages updates in 1–2 minutes. Avoid updating while a test session is running.
 
 ## What's inside
 
-- `a/` … `f/` and `test-a/` … `test-f/`: entry pages (phone frame, scales to fit any screen).
+- `a/` … `g/` and `test-a/` … `test-g/`: entry pages (phone frame, scales to fit any screen).
 - `components/`: the prototype screens, exported unchanged from the Claude canvas.
 - `assets/`: illustrations and icons.
 - `runtime.js`: small renderer that draws the canvas screens outside Claude.
