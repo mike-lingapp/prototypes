@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Streak Comeback v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e9eef1;--panel:#fff;--panel-line:#e0e7eb;--panel-ink:#29353d;--panel-muted:#5c788a;--chip:#f3f6f8;
+  --brand:#f90;--blue:#006eb2;--note-bg:#fff7e6;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1418;--panel:#152027;--panel-line:#24323b;--panel-ink:#dbe5eb;--panel-muted:#8fa6b4;--chip:#1c2a33;--note-bg:#2a2010}}
+:root[data-theme="dark"]{--page:#0d1418;--panel:#152027;--panel-line:#24323b;--panel-ink:#dbe5eb;--panel-muted:#8fa6b4;--chip:#1c2a33;--note-bg:#2a2010}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--panel-ink);font-family:'Noto Sans',system-ui,sans-serif}
+button{font:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+a{color:var(--blue)}
+.layout{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;min-height:100vh}
+.phone-wrap{flex:none;position:sticky;top:16px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;border-radius:44px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.22),0 0 0 10px #111;transform-origin:top left;user-select:none}
+.panel{width:440px;max-width:100%;background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.panel h1{font:700 20px/1.3 Poppins,sans-serif;margin:0}
+.panel h2{font:700 12px/1.4 'Noto Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-muted);margin:0 0 8px}
+.panel p{margin:0;color:var(--panel-muted);font-size:14px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--panel-line);font-size:13px;color:var(--panel-ink);text-align:left}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.seg button:focus-visible,.flow button:focus-visible,.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.flow button{padding:4px 8px;border-radius:8px;border:1px dashed var(--panel-line);color:var(--panel-muted)}
+.flow button.on{border:1px solid var(--brand);color:var(--panel-ink);font-weight:600;background:var(--note-bg)}
+.flow .arr{color:var(--panel-muted)}
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{border-left:3px solid var(--blue);background:var(--chip);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;line-height:1.5}
+.note b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--panel-muted);margin-bottom:2px}
+.note.q{border-left-color:#d64545}
+.note.proto{border-left-color:var(--brand)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--panel-muted)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--panel-ink);cursor:pointer}
+.toggle input{accent-color:var(--brand);width:16px;height:16px;flex:none}
+.reset{font-size:13px;color:var(--blue);text-decoration:underline}
+@media (max-width:920px){.layout{flex-direction:column;align-items:center}.phone-wrap{position:relative;top:0}}
+
+/* ---------- inside the phone ---------- */
+#rive-layer{position:absolute;inset:0;opacity:0}
+#rive-layer.on{opacity:1}
+#rive-layer.dark{background:linear-gradient(#041a44,#011133)} /* same navy as the Rive Blue colours; shows while Rive loads */
+#rive{position:absolute;inset:0;width:390px;height:844px}
+#stage{position:absolute;inset:0}
+.scr{position:absolute;inset:0;animation:fade .25s ease}
+.scr.white{background:#fff}
+.scr img.full{position:absolute;left:0;top:0;width:390px;height:auto;display:block;pointer-events:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll .inner{position:relative}
+.scroll .inner img{position:static}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hot{position:absolute;border-radius:16px;outline:2px dashed transparent;outline-offset:2px;transition:outline-color .2s}
+.hot:focus-visible{outline-color:var(--blue)}
+.phone.hints .hot{outline-color:rgba(255,153,0,.95)}
+.hot:active{background:rgba(0,0,0,.06)}
+.xbtn{position:absolute;left:8px;top:52px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5c788a}
+.xbtn svg{width:24px;height:24px}
+/* bottom modal: cropped from the Figma quit-modal frame */
+.scrim{position:absolute;inset:0;background:rgba(17,24,29,.45);animation:fade .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:284px;border-radius:24px 24px 0 0;background:url(img/quit-modal.png) bottom/390px auto no-repeat #fff;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+/* streak screen N -> N+1 */
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.toast{position:absolute;left:16px;right:16px;bottom:120px;background:#29353d;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;animation:fade .2s;pointer-events:none}
+.endcard{position:absolute;inset:0;background:rgba(17,24,29,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .2s}
+.endcard div{background:#fff;border-radius:20px;padding:20px;text-align:center;color:#3d505c;font-size:15px;line-height:1.5}
+.endcard b{display:block;font:700 18px Poppins,sans-serif;margin-bottom:6px}
+.endcard button{margin-top:14px;background:#f90;color:#fff;font-weight:700;border-radius:14px;padding:10px 18px}
+/* Share screen: Figma share preview with the streak number written in live (card art has the number and caption removed) */
+.sharecard{position:absolute;left:89.35px;top:109px;width:211.3px;height:375.65px;border-radius:12px;overflow:hidden;background:url(img/share-card.png) 0 0/100% 100% no-repeat}
+.sharecard .k{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(calc(211.3/1080));transform-origin:0 0;color:#fff;text-align:center;font-family:Poppins,sans-serif}
+.sharecard .n{position:absolute;left:0;right:0;top:1128px;font-weight:700;font-size:142px;line-height:1}
+.sharecard .t{position:absolute;left:20px;right:20px;top:1388px;font-weight:700;font-size:46px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone-wrap" id="phoneWrap">
+    <div class="phone" id="phone">
+      <div id="rive-layer"><canvas id="rive" width="390" height="844"></canvas></div>
+      <div id="stage"></div>
+    </div>
+  </div>
+  <aside class="panel" aria-label="Prototype controls and notes">
+    <div>
+      <h1>Streak comeback v2 · Streak Restore</h1>
+      <p style="margin-top:6px">Click-through of the Figma section <a href="https://www.figma.com/design/zkghGYLHtqRFlMPbyJ0q6b/Ling-App-Layouts?node-id=40212-198696" target="_blank" rel="noopener">Streak comeback v2</a>. Screens are exported from Figma. The embers and glow are the Rive file <code>embers-bg-anim.riv</code>. Pick a scenario, then tap through the phone.</p>
+    </div>
+    <div><h2>Scenario</h2><div class="seg" id="segScenario"></div></div>
+    <div>
+      <h2>Option</h2>
+      <label class="toggle"><input type="checkbox" id="milestone"> Restored streak (N+1) lands on a milestone</label>
+    </div>
+    <div><h2>Flow</h2><div class="flow" id="flow"></div></div>
+    <div><h2>Notes for this screen</h2><div class="notes" id="notes"></div></div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="hints"> Highlight tap targets</label>
+      <button class="reset" id="reset">Restart scenario</button>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.js"></script>
+<script src="embers-bg-anim.js"></script>
+<script>
+/* ================= Rive embers ================= */
+// One shared canvas behind the screens, so the embers keep running between screens.
+// 'dark' = Blue colours (navy bg, warm glow). 'light' = no background, only the yellow glow and embers (StreakLostStartAgain).
+const RIVE_MODES = {
+  dark:  {bgTopColor:0xff041a44, bgBottomColor:0xff011133, glareCenterColor:0xff66c3ff, glowColor:0xffffd970, sparkColor:0xffffd970},
+  light: {bgTopColor:0x00ffffff, bgBottomColor:0x00ffffff, glareCenterColor:0xffffd970, glowColor:0xffffd970, sparkColor:0xffffd970}
+};
+let riveApp=null, riveVM=null, riveMode=null;
+if (window.rive) {
+  // Opened from Finder (file://) the browser can't fetch local files, so use the CDN engine and the embedded .riv.
+  const fromFile = location.protocol==='file:';
+  rive.RuntimeLoader.setWasmUrl(fromFile ? 'https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.wasm'
+                                         : new URL('../../ling-wrapped/rive.wasm', location.href).href);
+  const rivSrc = (fromFile && window.EMBERS_RIV_B64)
+    ? {buffer: Uint8Array.from(atob(window.EMBERS_RIV_B64), c=>c.charCodeAt(0)).buffer}
+    : {src:'embers-bg-anim.riv'};
+  riveApp = new rive.Rive({
+    ...rivSrc, canvas:document.getElementById('rive'), autoplay:true,
+    stateMachines:'State Machine 1', autoBind:false,
+    layout:new rive.Layout({fit:rive.Fit.Cover, alignment:rive.Alignment.Center}),
+    onLoad:()=>{
+      riveApp.resizeDrawingSurfaceToCanvas();
+      try { const vm=riveApp.viewModelByName('Colors'); riveVM=vm.instanceByName('Blue')||vm.defaultInstance(); riveApp.bindViewModelInstance(riveVM); }
+      catch(e){ console.warn('Rive view model', e); }
+      const m=riveMode; riveMode=null; setRive(m);
+    }
+  });
+}
+function setRive(mode){
+  const layer=document.getElementById('rive-layer');
+  layer.classList.toggle('on', !!mode);
+  layer.classList.toggle('dark', mode==='dark'); // CSS gradient under the canvas while Rive loads
+  if (!mode){ if(riveApp) riveApp.pause(); riveMode=null; return; }
+  if (riveApp) riveApp.play();
+  if (mode===riveMode) return;
+  riveMode=mode;
+  if (riveVM) for (const [k,v] of Object.entries(RIVE_MODES[mode])) { try{ riveVM.color(k).value = v|0; }catch(e){} }
+}
+
+/* ================= screens ================= */
+// Hotspots use Figma coordinates (390 × 844). 375-wide frames are scaled by 390/375.
+const K = 390/375;
+const hs = (x,y,w,h,go,label,r) => `<button class="hot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${r?`border-radius:${r}px`:''}" data-go="${go}" aria-label="${label}"></button>`;
+const hs375 = (x,y,w,h,go,label,r) => hs(Math.round(x*K),Math.round(y*K),Math.round(w*K),Math.round(h*K),go,label,r);
+const BTN1 = (go,l)=>hs(16,711,358,48,go,l);   // upper button in BottomNavMain
+const BTN2 = (go,l)=>hs(16,767,358,48,go,l);   // lower / single button
+const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const img = (f,alt) => `<img class="full" src="img/${f}.png" alt="${alt}">`;
+
+const SCREENS = {
+  entry:   {label:'App open',    rive:null,   html:()=>`<div class="scr white">${img('learn-entry','Learn tab')}</div>`},
+  offer:   {label:'Offer',       rive:'dark', html:()=>`<div class="scr">${img('fg-restore','Restore your streak, 30')}${BTN1('lesson1','Restore my streak')}${BTN2('learnShortcut','Not now')}</div>`},
+  lesson1: {label:'Lesson 1',    rive:null,   html:()=>lesson(1,'prog1')},
+  prog1:   {label:'Keep it going', rive:'dark', html:()=>`<div class="scr">${img('fg-prog1','Keep it going, 1 of 3 lanterns lit')}${hs(8,52,48,48,'quit','Quit',24)}${BTN2('lesson2','Continue')}</div>`},
+  lesson2: {label:'Lesson 2',    rive:null,   html:()=>lesson(2,'prog2')},
+  prog2:   {label:'One more lesson', rive:'dark', html:()=>`<div class="scr">${img('fg-prog2','One more lesson, 2 of 3 lanterns lit')}${hs(8,52,48,48,'quit','Quit',24)}${BTN2('lesson3','Continue')}</div>`},
+  lesson3: {label:'Lesson 3',    rive:null,   html:()=>lesson(3,'complete')},
+  complete:{label:'Restored!',   rive:'dark', html:()=>`<div class="scr">${img('fg-complete','Streak restored, 30')}${BTN1('share','Share')}${BTN2('ms30','Continue')}</div>`},
+  ms30:    {label:'Streak 30 → 31', rive:null, html:()=>`<div class="scr white" data-go="ms31">${img('ms30','Streak 30')}</div>`, auto:['ms31',900]},
+  ms31:    {label:'31',          rive:null,   html:()=>`<div class="scr white pop" data-go="after31">${img('ms31','Streak 31')}</div>`, auto:['after31',1600], noFlow:true},
+  prog31:  {label:'31 day streak', rive:null, html:()=>`<div class="scr white">${img('prog31','31 day streak, progress to next milestone')}${BTN1('learn31','Continue')}${BTN2('share','Share')}</div>`},
+  ms60:    {label:'Milestone',   rive:null,   html:()=>`<div class="scr white">${img('ms60','Streak Milestone reached')}${BTN1('rewards','Claim reward')}${BTN2('share','Share')}</div>`},
+  rewards: {label:'Rewards',     rive:null,   html:()=>`<div class="scr white">${img('rewards','You earned 2000 Banana Points')}${BTN2('learn31','Continue')}</div>`},
+  learn31: {label:'Learn · 31',  rive:null,   html:()=>`<div class="scr white">${img('learn-31','Learn tab, streak 31')}</div>`},
+  learnShortcut:{label:'Learn · shortcut', rive:null, html:()=>`<div class="scr white">${img('learn-shortcut','Learn tab, streak 0, Streak Restore shortcut')}${hs375(303,173,56,56,'offer','Streak Restore shortcut',28)}${hs375(318,48,57,40,'streakView','Streak',20)}</div>`},
+  streakView:{label:'Streak view', rive:null, html:()=>`<div class="scr white"><div class="scroll"><div class="inner">${img('streak-view','Streak view with the Streak Restore widget').replace('class="full"','class="full" style="position:static"')}${hs375(96,456,170,40,'offer','Restore my streak')}${hs375(8,52,40,40,'learnShortcut','Close',20)}</div></div></div>`},
+  learnAfterQuit:{label:'Learn · after quit', rive:null, html:()=>`<div class="scr white">${img('learn-afterquit','Learn tab, streak 0, shortcut stays')}${hs375(303,173,56,56,'offer','Streak Restore shortcut',28)}${hs375(318,48,57,40,'streakView','Streak',20)}</div>`},
+  share:   {label:'Share', rive:null, noFlow:true, html:()=>`<div class="scr white">${img('share','Share your streak')}<div class="sharecard" role="img" aria-label="Share image: ${S.shareN}, I’m back with my ${S.shareN}-day streak with Ling!"><div class="k"><div class="n">${S.shareN}</div><div class="t">I’m back with my ${S.shareN}-day streak with Ling!</div></div></div>${hs(8,48,48,48,'shareClose','Close',24)}${BTN2('shareSheet','Share')}</div>`},
+  lost:    {label:'Streak ended', rive:'light', html:()=>`<div class="scr">${img('fg-lost','Your streak has ended, 0')}${BTN1('endNew','Start a new streak')}${BTN2('endLearn','Not now')}</div>`},
+};
+function lesson(n, next){
+  return `<div class="scr white">${img('lesson'+n,'Streak Restore lesson '+n+' of 3')}<button class="xbtn hot" style="border-radius:24px" data-go="quit" aria-label="Quit">${X_ICON}</button>${BTN2(next,'Continue')}</div>`;
+}
+
+/* ================= scenarios ================= */
+const SCENARIOS = {
+  s1:{label:'S1 · Restore a 30-day streak', start:'entry'},
+  s2:{label:'S2 · Not now → shortcut & widget', start:'offer'},
+  s3:{label:'S3 · Quit the challenge', start:'lesson2', modal:true},
+  s4:{label:'S4 · Lost under 30 days', start:'lost'},
+};
+const S = {scenario:'s1', screen:'entry', modal:false, milestone:false, back:null, shareN:30, shareBack:'complete'};
+function flowSteps(){
+  const tail = S.milestone ? ['ms60','rewards'] : ['prog31'];
+  return {
+    s1:['entry','offer','lesson1','prog1','lesson2','prog2','lesson3','complete','ms30',...tail,'learn31'],
+    s2:['offer','learnShortcut','streakView'],
+    s3:['lesson2','learnAfterQuit'],
+    s4:['lost'],
+  }[S.scenario];
+}
+
+/* ================= notes (from the Figma dev notes) ================= */
+const N = {
+  entry:[['Dev note','App open after losing a 30+ day streak, while eligible. Show StreakRestoreStart once.'],['proto','Prototype: the offer opens on its own after a moment.']],
+  offer:[['Dev note','Number = lost streak N (30+). "X days remaining" counts down to the deadline (day the streak broke + 15, end of local day). Restore my streak → challenge. Not now → Learn tab (S2).']],
+  lesson:[['Dev note','3 parts, one progress bar. Words picked at random from the first 2 lessons of the active pair. No lesson-end screens until part 3 is done. ✕ → quit modal (S3).'],['proto','Prototype: the ✕ comes from the existing lesson UI. It is not drawn in the placeholder frame, so it is added here.']],
+  prog:[['Dev note','Progress between parts: lanterns light up one by one. ✕ → quit modal.'],['q','Open: the body copy reads "Complete   more steps…" with a gap where the number should go. Copied as in Figma.']],
+  complete:[['Dev note','Same layout as the offer. Lit flame, number = restored streak N. Continue → streak screen. Share → StreakShare.']],
+  share:[['Dev note','learn/screens/StreakShare.tsx. Share image = StreakRestoreShare: number and txt_desc_streakrestore_back ("I’m back with my %d-day streak with Ling!") use the streak at the moment of sharing. Existing labels: txt_streak_share_title, txt_awesome_title, txt_desc_streak_share_tag.'],['proto','Prototype: from "Restored!" the image shows 30. From the 31-day or milestone screen it shows 31 (after today’s +1). ✕ goes back. Share shows a placeholder message.']],
+  streak:[['Dev note','Existing streak screen. Animates N → N+1 (today), even if a lesson was already done today. Then the milestone if N+1 is one (e.g. 99 → 100), even if another milestone was already shown today, plus any queued rewards.'],['proto','Prototype: turn on "lands on a milestone" to see the milestone and rewards screens instead of the progress screen. Those frames use 60 days as the example.']],
+  learn31:[['Dev note','Shortcut and widget removed. Fire lit, streak N+1.']],
+  learnShortcut:[['Dev note','FloatIcon with the streak icon, below the existing ones. Shows until the deadline or completion. Tap → StreakRestoreStart.'],['proto','Prototype: tap the streak counter (top right) to open the Streak view.']],
+  streakView:[['Dev note','ItemWidgetStreakChallenge on top of Challenges, with days left. Tap → StreakRestoreStart.'],['proto','Prototype: the screen scrolls. ✕ goes back to Learn.']],
+  quit:[['Dev note','Existing bottom modal. Keep going → back to the challenge. Quit → Learn tab, progress not saved. Switching language pair also ends the challenge.']],
+  learnAfterQuit:[['Dev note','Same as before the challenge: shortcut and widget stay, fire grey unless a normal lesson was done today.']],
+  lost:[['Dev note','Lost a streak under 30 days, or a restore was used in the last 30 days. Same layout, no timer, old length not shown. Start a new streak → next lesson. Not now → Learn tab.'],['proto','Embers: Rive file with no background colour, only the yellow glow and embers on white.']],
+};
+function notesFor(){
+  if (S.modal) return N.quit;
+  const k=S.screen;
+  if (/^lesson/.test(k)) return N.lesson;
+  if (/^prog\d$/.test(k)) return N.prog;
+  if (['ms30','ms31','prog31','ms60','rewards'].includes(k)) return N.streak;
+  if (k==='share') return N.share;
+  return N[k]||[];
+}
+
+/* ================= render & navigation ================= */
+let autoT=null, toastT=null;
+function show(screen, opts={}){
+  clearTimeout(autoT);
+  S.screen=screen; S.modal=!!opts.modal;
+  const def=SCREENS[screen];
+  setRive(def.rive);
+  const stage=document.getElementById('stage');
+  stage.innerHTML = def.html() + (S.modal ? `<div class="scrim" data-go="keep"></div><div class="sheet">${hs(16,711-560,358,48,'keep','Keep going')}${hs(16,767-560,358,48,'quitConfirm','Quit')}</div>` : '');
+  if (def.auto && !S.modal) autoT=setTimeout(()=>go(def.auto[0]), def.auto[1]);
+  renderPanel();
+}
+function go(a){
+  switch(a){
+    case 'after31': return show(S.milestone?'ms60':'prog31');
+    case 'quit': S.back=S.screen; return show(S.screen,{modal:true});
+    case 'keep': return show(S.screen);
+    case 'quitConfirm': return show('learnAfterQuit');
+    case 'share': // StreakShare: number = streak at the moment of sharing (30 when restored, 31 after today's +1)
+      S.shareBack=S.screen; S.shareN = S.screen==='complete' ? 30 : 31; return show('share');
+    case 'shareClose': return show(S.shareBack);
+    case 'shareSheet': return toast('Opens the phone share sheet with this image (e.g. Instagram story).');
+    case 'endNew': return endcard('Start a new streak','Goes to the next lesson (existing flow).');
+    case 'endLearn': return endcard('Not now','Goes to the Learn tab (existing screen).');
+    case 'restart': return restart();
+    default: if (SCREENS[a]) show(a);
+  }
+}
+function toast(msg){
+  clearTimeout(toastT); document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.getElementById('stage').appendChild(t); toastT=setTimeout(()=>t.remove(),2200);
+}
+function endcard(title, text){
+  const e=document.createElement('div'); e.className='endcard';
+  e.innerHTML=`<div><b>${title}</b>${text}<br><button data-go="restart">Restart scenario</button></div>`;
+  document.getElementById('stage').appendChild(e);
+}
+function restart(){ const sc=SCENARIOS[S.scenario]; show(sc.start,{modal:!!sc.modal}); if(sc.start==='entry') autoT=setTimeout(()=>go('offer'),1000); }
+
+function renderPanel(){
+  const seg=document.getElementById('segScenario');
+  seg.innerHTML=Object.entries(SCENARIOS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${S.scenario===k}">${v.label}</button>`).join('');
+  const steps=flowSteps(), cur = S.screen==='ms31' ? 'ms30' : S.screen==='share' ? S.shareBack : S.screen;
+  document.getElementById('flow').innerHTML = steps.map((f,i)=>`${i?'<span class="arr">→</span>':''}<button class="${cur===f?'on':''}" data-step="${f}">${SCREENS[f].label}</button>`).join('')
+    + (S.scenario==='s3' ? `<span class="arr">·</span><button class="${S.modal?'on':''}" data-step="lesson2" data-modal="1">Quit modal</button>` : '');
+  document.getElementById('notes').innerHTML = notesFor().map(([t,txt])=>{
+    const cls = t==='q'?'note q':t==='proto'?'note proto':'note';
+    const head = t==='q'?'Question':t==='proto'?'Prototype':t;
+    return `<div class="${cls}"><b>${head}</b>${txt}</div>`;
+  }).join('');
+}
+
+const phone=document.getElementById('phone');
+phone.addEventListener('click', e=>{const t=e.target.closest('[data-go]'); if(t){ e.stopPropagation(); go(t.dataset.go);} });
+document.getElementById('segScenario').addEventListener('click', e=>{const b=e.target.closest('button'); if(!b)return; S.scenario=b.dataset.k; restart();});
+document.getElementById('flow').addEventListener('click', e=>{const b=e.target.closest('[data-step]'); if(!b)return; show(b.dataset.step,{modal:!!b.dataset.modal});});
+document.getElementById('milestone').onchange = e=>{S.milestone=e.target.checked; if(['prog31','ms60','rewards'].includes(S.screen)) show(S.milestone?'ms60':'prog31'); else renderPanel();};
+document.getElementById('hints').onchange = e=>phone.classList.toggle('hints', e.target.checked);
+document.getElementById('reset').onclick = restart;
+
+function fit(){
+  const wrap=document.getElementById('phoneWrap');
+  const narrow = innerWidth<=920;
+  const availW = narrow ? innerWidth-32 : innerWidth-32-24-460;
+  const availH = narrow ? 2000 : innerHeight-32;
+  const k = Math.min(1, (availW-20)/390, (availH-20)/844);
+  phone.style.transform=`scale(${k})`;
+  wrap.style.width=(390*k)+'px'; wrap.style.height=(844*k)+'px';
+}
+addEventListener('resize', fit); fit();
+// deep link: ?s=s1..s4
+const qs=new URLSearchParams(location.search).get('s'); if (SCENARIOS[qs]) S.scenario=qs;
+restart();
+</script>
+</body>
+</html>
