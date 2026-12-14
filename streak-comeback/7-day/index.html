@@ -174,13 +174,14 @@ const LEFT = d => 7-d;   // days left after finishing day d
 const SCREENS = {
   entry:   {label:'App open', rive:null, html:()=>`<div class="scr white">${img2('learn-entry','Learn tab')}</div>`},
   offer:   {label:'Offer', rive:'dark', html:()=>`<div class="scr">${img('fg7-restore','Restore your streak, 30. Learn for 7 days in a row. 15 days left to start.')}${BTN1('accept','Restore my streak')}${BTN2('learnPre','Not now')}</div>`},
-  pstart:  {label:'Do a lesson today', rive:'dark', html:()=>`<div class="scr">${img('fg7-pstart','Do a lesson today, day 1 of 7')}${XBTN('learnDay')}${BTN2('lesson','Start a lesson')}</div>`},
+  pstart:  {label:()=>`Day ${S.day||1} · Do a lesson today`, rive:'dark', html:()=>{ const d=S.day||1;
+    return `<div class="scr">${img(d===1?'fg7-pstart':'fg7-p'+d, `Do a lesson today, day ${d} of 7, ${d-1} days done`)}${XBTN('learnDay')}${BTN2('lesson','Start a lesson')}</div>`; }},
   lesson:  {label:()=>`Day ${S.day||1} · Lesson`, rive:null, html:()=>`<div class="scr white">${img('lesson','Any streak-eligible lesson')}${BTN2('finishLesson','Continue')}</div>`},
   dayDone: {label:()=>`Day ${S.day||1} done`, rive:'dark', html:()=>{
     const d=S.day, alt=`Keep it going, ${d} of 7 lanterns lit, ${LEFT(d)} more ${LEFT(d)===1?'day':'days'}`;
     const t = d===1 ? `<div class="dtext">Come back tomorrow. Learn for 6 more days in<br>a row to restore your 30-day streak.</div>` : '';
     return `<div class="scr">${img('fg7-d'+d, alt)}${t}${XBTN('learnDay')}${BTN2('learnDay','Close')}</div>`; }},
-  learnDay:{label:()=>`Learn · day ${S.day||1}`, rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(147,365,94,94,'nodeLesson','Next lesson',24)}${hs(322,177,50,50,'streakDay','Streak Restore shortcut',25)}${hs(330,50,56,36,'streakDay','Streak',18)}</div>`},
+  learnDay:{label:()=>`Learn · day ${S.day||1}`, rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(147,365,94,94,'nodeLesson','Next lesson',24)}${hs(322,177,50,50,'shortcutDay','Streak Restore shortcut',25)}${hs(330,50,56,36,'streakDay','Streak',18)}</div>`},
   streakDay:{label:'Streak view', rive:null, html:()=> S.doneToday
     ? `<div class="scr white">${img('sv-done','Streak view, done for today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}</div>`
     : `<div class="scr white">${img('sv-pending','Streak view, do a lesson today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}${hs(112,246,116,42,'lesson','Do a lesson',14)}</div>`},
@@ -208,9 +209,9 @@ const S = {scenario:'s1', screen:'entry', day:0, doneToday:false, milestone:fals
 function flowSteps(){
   const tail = S.milestone ? ['ms60','rewards'] : ['prog31'];
   return {
-    s1: S.day===7 ? ['learnDay','lesson','complete','ms30',...tail,'learn31'] : ['entry','offer','pstart','lesson','dayDone','learnDay','streakDay'],
+    s1: S.day===7 ? ['learnDay','lesson','complete','ms30',...tail,'learn31'] : ['entry','offer','pstart','lesson','dayDone','learnDay'],
     s2: ['offer','learnPre','svStart'],
-    s3: ['learnDay','streakDay','lesson','dayDone'],
+    s3: ['learnDay','pstart','lesson','dayDone','learnDay'],
     s4: ['learnDay'],
   }[S.scenario];
 }
@@ -219,10 +220,10 @@ function flowSteps(){
 const N = {
   entry:[['Dev note','App open after losing a 30+ day streak, while eligible. The offer shows once.'],['proto','Prototype: the offer opens on its own after a moment. Learn tab image is shared with concept A.']],
   offer:[['Dev note','StreakRestore.tsx. txt_desc_streakrestore_start: "Start the Restore Streak challenge and learn for 7 days in a row to recover your %d-day Streak." txt_days_left_to_start: "%d days left to start." Restore my streak → challenge starts today (day 1). Not now → Learn tab (S2).'],['q','Copy: "Restore Streak challenge" here vs "Streak Restore" on the widget, and "Streak" with a capital S. Same name everywhere?']],
-  pstart:[['Dev note','StreakRestoreProgressStart.tsx, right after accepting. txt_streakrestore_do_a_lesson_title "Do a lesson today", txt_desc_streakrestore_do_a_lesson, btn_start_a_lesson. Today’s lantern is red, the rest grey.'],['q','If the user already did a lesson today before accepting, does today count as day 1 straight away?'],['q','Lantern labels start at Mon in Figma. If the challenge starts on a Wednesday, do the labels start at Wed (rolling 7 days)?']],
+  pstart:[['Dev note','StreakRestoreProgressStart.tsx, right after accepting. txt_streakrestore_do_a_lesson_title "Do a lesson today", txt_desc_streakrestore_do_a_lesson, btn_start_a_lesson. Today’s lantern is red, the rest grey. Shown right after accepting, and from the Learn tab lantern shortcut on any day with no lesson yet. Start a lesson → lesson. ✕ → Learn tab.'],['proto','Figma has day 1 only. For days 2–7 the lantern row is taken from the matching day’s art (done days and today in red).'],['q','If the user already did a lesson today before accepting, does today count as day 1 straight away?'],['q','Lantern labels start at Mon in Figma. If the challenge starts on a Wednesday, do the labels start at Wed (rolling 7 days)?']],
   lesson:[['Dev note','LessonPlaceholder: any vocabulary lesson, Flashcard flip or review that already counts for a streak day. No special lesson UI. One per day is enough; more lessons that day don’t add progress.'],['proto','Prototype: the placeholder frame stands in for the real lesson. Continue finishes it.']],
-  dayDone:[['Dev note','StreakRestoreProgressDoneToday.tsx after the day’s first eligible lesson. txt_streakrestore_step_1_complete_title "Keep it going". txt_desc_streakrestore_done_today "Come back tomorrow. Learn for %d more days in a row to restore your %d-day streak." On day 6: txt_desc_streakrestore_done_today_singular. Close or ✕ → Learn tab.'],['proto','Figma has days 2–6 (frames named 2nd–5th and 7th day). Day 1 is made here from the day 2 art: lantern 2 greyed out and the text redrawn with "6 more days". Please add a day 1 frame to Figma.']],
-  learnDay:[['Dev note','Learn tab during the challenge: the Streak Restore shortcut (FloatIcon with the lantern) stays until the challenge ends. Streak counter = the new streak the user is building.'],['proto','Tap the lesson to do today’s lesson, the lantern or the streak counter for the Streak view. Use "Next day" in the panel to move to tomorrow.'],['q','The Figma frame shows a streak of 4 at the top. During the challenge the counter shows the new streak (1–6), and before it starts it shows 0.']],
+  dayDone:[['Dev note','StreakRestoreProgressDoneToday.tsx after the day’s first eligible lesson. txt_streakrestore_step_1_complete_title "Keep it going". txt_desc_streakrestore_done_today "Come back tomorrow. Learn for %d more days in a row to restore your %d-day streak." On day 6: txt_desc_streakrestore_done_today_singular. Close or ✕ → Learn tab. Also opens from the Learn tab lantern shortcut once today’s lesson is done.'],['proto','Figma has days 2–6 (frames named 2nd–5th and 7th day). Day 1 is made here from the day 2 art: lantern 2 greyed out and the text redrawn with "6 more days". Please add a day 1 frame to Figma.']],
+  learnDay:[['Dev note','Learn tab during the challenge: the Streak Restore shortcut (FloatIcon with the lantern) stays until the challenge ends. Streak counter = the new streak the user is building.'],['proto','Lantern shortcut → Streak Restore progress for today: "Do a lesson today" if no lesson yet, "Keep it going" if done. Streak counter → Streak view. Lesson → today’s lesson. Use "Next day" in the panel to move to tomorrow.'],['q','The Figma frame shows a streak of 4 at the top. During the challenge the counter shows the new streak (1–6), and before it starts it shows 0.']],
   streakDay:[['Dev note','Streak view, ItemWidgetStreakChallenge. Done today: txt_streakrestore_widget_progress "Streak Restore: %d/%d" + txt_desc_streakrestore_done_today. Not done yet: txt_desc_streakrestore_widget_today_pending "Complete a lesson today! Learn for %d more days…" Do a lesson → lesson.'],['proto','Figma shows 1/7 only, so every day uses the 1/7 frames here.'],['q','The not-started Streak view shows "Restore Token: 0 · Restores your longest streak", the in-progress ones show "Streak Savers: 0". Which widget is meant to sit below the challenge?']],
   learnPre:[['Dev note','Not now → Learn tab. The lantern shortcut shows until the 15-day start deadline. Tap → Streak view (concept A opens the offer directly).'],['proto','Same Figma Learn frame as during the challenge (streak counter shows 4 in Figma; should be 0 here).']],
   svStart:[['Dev note','Streak view before starting. txt_streakrestore_title "Streak Restore", txt_desc_streakrestore_7days_widget "Commit to learning for 7 consecutive days to restore your %d-day streak. You have 15 days left to begin." Restore my streak → offer.'],['q','"15 days left to begin" is hard-coded in the label. Should it be %d so it counts down?']],
@@ -278,6 +279,7 @@ function go(a){
       if (S.doneToday){ show('learnDay'); return toast('Already done today: more lessons don’t add progress.'); }
       S.doneToday=true; return show(S.day>=7 ? 'complete' : 'dayDone');
     case 'nodeLesson': return show('lesson');
+    case 'shortcutDay': return show(S.doneToday ? (S.day>=7 ? 'complete' : 'dayDone') : 'pstart');
     case 'preLesson': return toast('A normal lesson. It doesn’t start the challenge.');
     case 'learnDay': show('learnDay'); if (S.doneToday && S.day<7) toast('Day '+S.day+' done. Use "Next day" in the panel to move to tomorrow.'); return;
     case 'after31': return show(S.milestone?'ms60':'prog31');
@@ -345,6 +347,7 @@ document.getElementById('flow').addEventListener('click', e=>{const b=e.target.c
   const k=b.dataset.step;
   if (['pstart','lesson','dayDone','learnDay','streakDay'].includes(k) && !S.day) S.day=1;
   if (k==='dayDone') S.doneToday=true;
+  if (k==='pstart' || k==='lesson') S.doneToday=false;
   if (k==='complete') { S.day=7; S.doneToday=true; }
   show(k);});
 document.getElementById('milestone').onchange = e=>{S.milestone=e.target.checked; if(['prog31','ms60','rewards'].includes(S.screen)) show(S.milestone?'ms60':'prog31'); else renderPanel();};
