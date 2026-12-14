@@ -42,6 +42,11 @@ a{color:var(--blue)}
 .toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--panel-ink);cursor:pointer}
 .toggle input{accent-color:var(--brand);width:16px;height:16px;flex:none}
 .reset{font-size:13px;color:var(--blue);text-decoration:underline}
+.edge summary{cursor:pointer;font:700 12px/1.4 'Noto Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-muted)}
+.edge ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+.edge li span.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.tag.open{background:#fde8e8;color:#b42318}.tag.ok{background:#e3f5ea;color:#1e7a46}
+@media (prefers-color-scheme:dark){.tag.open{background:#3a1717;color:#ff9b9b}.tag.ok{background:#173225;color:#8fe0b0}}
 @media (max-width:920px){.layout{flex-direction:column;align-items:center}.phone-wrap{position:relative;top:0}}
 
 /* ---------- inside the phone ---------- */
@@ -105,7 +110,7 @@ a{color:var(--blue)}
   <aside class="panel" aria-label="Prototype controls and notes">
     <div>
       <h1>Streak comeback v2 · Streak Restore</h1>
-      <p style="margin-top:6px">Click-through of the Figma section <a href="https://www.figma.com/design/zkghGYLHtqRFlMPbyJ0q6b/Ling-App-Layouts?node-id=40212-198696" target="_blank" rel="noopener">Streak comeback v2</a>. Screens are exported from Figma. The embers and glow are the Rive file <code>embers-bg-anim.riv</code>. Pick a scenario, then tap through the phone.</p>
+      <p style="margin-top:6px">Click-through of the Figma section <a href="https://www.figma.com/design/zkghGYLHtqRFlMPbyJ0q6b/Ling-App-Layouts?node-id=40212-198696" target="_blank" rel="noopener">Streak comeback v2</a>. Screens are exported from Figma. The embers and glow are the Rive file <code>embers-bg-anim.riv</code>. Pick a scenario, then tap through the phone. Compare with the <a href="../7-day/">7-day challenge concept</a>.</p>
     </div>
     <div><h2>Scenario</h2><div class="seg" id="segScenario"></div></div>
     <div>
@@ -114,6 +119,10 @@ a{color:var(--blue)}
     </div>
     <div><h2>Flow</h2><div class="flow" id="flow"></div></div>
     <div><h2>Notes for this screen</h2><div class="notes" id="notes"></div></div>
+    <details class="edge" open>
+      <summary>Edge cases · 3-lesson challenge</summary>
+      <ol id="edgeList"></ol>
+    </details>
     <div class="row">
       <label class="toggle"><input type="checkbox" id="hints"> Highlight tap targets</label>
       <button class="reset" id="reset">Restart scenario</button>
@@ -267,6 +276,26 @@ const N = {
   learnAfterQuit:[['Dev note','Same as before the challenge: shortcut and widget stay, fire grey unless a normal lesson was done today.']],
   lost:[['Dev note','Lost a streak under 30 days, or a restore was used in the last 30 days. Same layout, no timer, old length not shown. Start a new streak → next lesson. Not now → Learn tab.'],['proto','Embers: Rive file with no background colour, only the yellow glow and embers on white.']],
 };
+/* ================= edge cases (3-lesson) ================= */
+const EDGE = [
+  ['open','<b>Leaving mid-challenge.</b> App closed or killed after 1 or 2 parts (not via Quit): is progress kept until midnight, or does the user start over? Pushes A4/A4b assume it’s kept.'],
+  ['open','<b>Crossing midnight.</b> Challenge started at 23:50 and finished after midnight: does it still count, and for which day? Also the deadline: a challenge in progress when day 15 ends.'],
+  ['open','<b>Current streak before accepting.</b> The user did a normal lesson after the break (streak 1–14) and then accepts. The restored 30 replaces it, so those days are lost. Replace, or add them?'],
+  ['open','<b>Previous or longest streak,</b> and hide the offer when the current streak is already longer than the lost one (same question as the 7-day concept).'],
+  ['open','<b>Restarting after Quit.</b> Quit resets progress. Can the user start again the same day, and as often as they like until the deadline?'],
+  ['open','<b>Part 2 content.</b> How many flashcards, and which words. Words come from the first 2 lessons of the active pair: what if the user switched to a pair they haven’t started?'],
+  ['open','<b>Milestones and rewards.</b> A milestone already claimed before the break should not pay out again when the streak comes back (e.g. lost at 100, restored to 101).'],
+  ['open','<b>Time zones, device clock, offline, other devices.</b> Use the same local-day rule as the streak; offline completion must count once synced.'],
+  ['open','<b>Free vs premium.</b> Is the challenge available to free users? Part 1 and 3 lessons must not hit a paywall.'],
+  ['ok','<b>Lost under 30 days</b> or a restore used in the last 30 days: no offer, "streak ended" screen (S4).'],
+  ['ok','<b>Not now:</b> shortcut and Streak view widget stay until the deadline (S2).'],
+  ['ok','<b>Quit</b> from any part: bottom modal, progress not saved (S3). Switching language pair also ends the challenge.'],
+  ['ok','<b>Restored streak lands on a milestone:</b> milestone and rewards screens (Option toggle).'],
+  ['ok','<b>Lesson already done today:</b> the streak still animates N → N+1 after the restore.'],
+  ['ok','<b>Pushes:</b> at most one restore push a day, stop when restored, quit, expired or the pair changes (A1–A5 in the Notifications section).'],
+];
+document.getElementById('edgeList').innerHTML = EDGE.map(([t,h])=>`<li><span class="tag ${t}">${t==='ok'?'Covered':'Open'}</span>${h}</li>`).join('');
+
 function notesFor(){
   if (S.modal) return N.quit;
   const k=S.screen;

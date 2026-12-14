@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Streak Comeback · 7-day challenge (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e9eef1;--panel:#fff;--panel-line:#e0e7eb;--panel-ink:#29353d;--panel-muted:#5c788a;--chip:#f3f6f8;
+  --brand:#f90;--blue:#006eb2;--note-bg:#fff7e6;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d1418;--panel:#152027;--panel-line:#24323b;--panel-ink:#dbe5eb;--panel-muted:#8fa6b4;--chip:#1c2a33;--note-bg:#2a2010}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--panel-ink);font-family:'Noto Sans',system-ui,sans-serif}
+button{font:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+a{color:var(--blue)}
+.layout{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;min-height:100vh}
+.phone-wrap{flex:none;position:sticky;top:16px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;border-radius:44px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.22),0 0 0 10px #111;transform-origin:top left;user-select:none}
+.panel{width:440px;max-width:100%;background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.panel h1{font:700 20px/1.3 Poppins,sans-serif;margin:0}
+.panel h2{font:700 12px/1.4 'Noto Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-muted);margin:0 0 8px}
+.panel p{margin:0;color:var(--panel-muted);font-size:14px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--panel-line);font-size:13px;color:var(--panel-ink);text-align:left}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.45;cursor:default}
+.seg button:focus-visible,.flow button:focus-visible,.reset:focus-visible,.daybtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.flow button{padding:4px 8px;border-radius:8px;border:1px dashed var(--panel-line);color:var(--panel-muted)}
+.flow button.on{border:1px solid var(--brand);color:var(--panel-ink);font-weight:600;background:var(--note-bg)}
+.flow .arr{color:var(--panel-muted)}
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{border-left:3px solid var(--blue);background:var(--chip);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;line-height:1.5}
+.note b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--panel-muted);margin-bottom:2px}
+.note.q{border-left-color:#d64545}
+.note.proto{border-left-color:var(--brand)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--panel-muted)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--panel-ink);cursor:pointer}
+.toggle input{accent-color:var(--brand);width:16px;height:16px;flex:none}
+.reset{font-size:13px;color:var(--blue);text-decoration:underline}
+.daybox{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.daybox .state{color:var(--panel-ink)}
+.daybtn{align-self:flex-start;padding:8px 14px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:13px}
+.daybtn:disabled{opacity:.45;cursor:default}
+/* edge cases */
+.edge summary{cursor:pointer;font:700 12px/1.4 'Noto Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-muted)}
+.edge ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5}
+.edge li span.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.tag.open{background:#fde8e8;color:#b42318}.tag.ok{background:#e3f5ea;color:#1e7a46}.tag.gap{background:#fff1db;color:#a15c00}
+@media (prefers-color-scheme:dark){.tag.open{background:#3a1717;color:#ff9b9b}.tag.ok{background:#173225;color:#8fe0b0}.tag.gap{background:#3a2a10;color:#ffc46b}}
+@media (max-width:920px){.layout{flex-direction:column;align-items:center}.phone-wrap{position:relative;top:0}}
+
+/* ---------- inside the phone ---------- */
+#rive-layer{position:absolute;inset:0;opacity:0}
+#rive-layer.on{opacity:1}
+#rive-layer.dark{background:linear-gradient(#041a44,#011133)}
+#rive{position:absolute;inset:0;width:390px;height:844px}
+#stage{position:absolute;inset:0}
+.scr{position:absolute;inset:0;animation:fade .25s ease}
+.scr.white{background:#fff}
+.scr img.full{position:absolute;left:0;top:0;width:390px;height:auto;display:block;pointer-events:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hot{position:absolute;border-radius:16px;outline:2px dashed transparent;outline-offset:2px;transition:outline-color .2s}
+.hot:focus-visible{outline-color:var(--blue)}
+.phone.hints .hot{outline-color:rgba(255,153,0,.95)}
+.hot:active{background:rgba(0,0,0,.06)}
+/* Day 1 progress: Figma has no "6 more days" frame, so the body text is drawn here on the Day 2 art (lantern 2 greyed out) */
+.dtext{position:absolute;left:16px;top:391px;width:358px;color:#fff;text-align:center;font:400 15px/22px 'Noto Sans',sans-serif;pointer-events:none}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.toast{position:absolute;left:16px;right:16px;bottom:120px;background:#29353d;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;animation:fade .2s;pointer-events:none}
+.endcard{position:absolute;inset:0;background:rgba(17,24,29,.55);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .2s}
+.endcard>div{background:#fff;border-radius:20px;padding:20px;text-align:left;color:#3d505c;font-size:14px;line-height:1.5}
+.endcard b{display:block;font:700 18px Poppins,sans-serif;margin-bottom:6px;text-align:center}
+.endcard ul{margin:8px 0 0;padding-left:18px}
+.endcard .btns{text-align:center}
+.endcard button{margin-top:14px;background:#f90;color:#fff;font-weight:700;border-radius:14px;padding:10px 18px}
+.sharecard{position:absolute;left:89.35px;top:109px;width:211.3px;height:375.65px;border-radius:12px;overflow:hidden;background:url(../v2/img/share-card.png) 0 0/100% 100% no-repeat}
+.sharecard .k{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(calc(211.3/1080));transform-origin:0 0;color:#fff;text-align:center;font-family:Poppins,sans-serif}
+.sharecard .n{position:absolute;left:0;right:0;top:1128px;font-weight:700;font-size:142px;line-height:1}
+.sharecard .t{position:absolute;left:20px;right:20px;top:1388px;font-weight:700;font-size:46px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone-wrap" id="phoneWrap">
+    <div class="phone" id="phone">
+      <div id="rive-layer"><canvas id="rive" width="390" height="844"></canvas></div>
+      <div id="stage"></div>
+    </div>
+  </div>
+  <aside class="panel" aria-label="Prototype controls and notes">
+    <div>
+      <h1>Streak comeback · 7-day challenge (concept B)</h1>
+      <p style="margin-top:6px">Click-through of the Figma section <a href="https://www.figma.com/design/zkghGYLHtqRFlMPbyJ0q6b/Ling-App-Layouts?node-id=40396-472625" target="_blank" rel="noopener">Streak comeback 7-day challenge (concept)</a>. Instead of 3 lessons in one day, the user learns 7 days in a row to get the lost streak back. Screens that are the same as concept A come from the <a href="../v2/">3-lesson prototype</a>.</p>
+    </div>
+    <div><h2>Scenario</h2><div class="seg" id="segScenario"></div></div>
+    <div class="daybox" id="daybox">
+      <h2 style="margin:0">Simulated day</h2>
+      <div class="state" id="dayState"></div>
+      <div class="seg" id="segDay" aria-label="Jump to a challenge day"></div>
+      <button class="daybtn" id="nextDay">Next day →</button>
+    </div>
+    <div>
+      <h2>Option</h2>
+      <label class="toggle"><input type="checkbox" id="milestone"> Restored streak (N+1) lands on a milestone</label>
+    </div>
+    <div><h2>Flow</h2><div class="flow" id="flow"></div></div>
+    <div><h2>Notes for this screen</h2><div class="notes" id="notes"></div></div>
+    <details class="edge" open>
+      <summary>Edge cases · 7-day challenge</summary>
+      <ol id="edgeList"></ol>
+    </details>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="hints"> Highlight tap targets</label>
+      <button class="reset" id="reset">Restart scenario</button>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.js"></script>
+<script src="../v2/embers-bg-anim.js"></script>
+<script>
+/* ================= Rive embers (same file and colours as concept A) ================= */
+const RIVE_MODES = {
+  dark: {bgTopColor:0xff041a44, bgBottomColor:0xff011133, glareCenterColor:0xff66c3ff, glowColor:0xffffd970, sparkColor:0xffffd970}
+};
+let riveApp=null, riveVM=null, riveMode=null;
+if (window.rive) {
+  const fromFile = location.protocol==='file:';
+  rive.RuntimeLoader.setWasmUrl(fromFile ? 'https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.wasm'
+                                         : new URL('../../ling-wrapped/rive.wasm', location.href).href);
+  const rivSrc = (fromFile && window.EMBERS_RIV_B64)
+    ? {buffer: Uint8Array.from(atob(window.EMBERS_RIV_B64), c=>c.charCodeAt(0)).buffer}
+    : {src:'../v2/embers-bg-anim.riv'};
+  riveApp = new rive.Rive({
+    ...rivSrc, canvas:document.getElementById('rive'), autoplay:true,
+    stateMachines:'State Machine 1', autoBind:false,
+    layout:new rive.Layout({fit:rive.Fit.Cover, alignment:rive.Alignment.Center}),
+    onLoad:()=>{
+      riveApp.resizeDrawingSurfaceToCanvas();
+      try { const vm=riveApp.viewModelByName('Colors'); riveVM=vm.instanceByName('Blue')||vm.defaultInstance(); riveApp.bindViewModelInstance(riveVM); }
+      catch(e){ console.warn('Rive view model', e); }
+      const m=riveMode; riveMode=null; setRive(m);
+    }
+  });
+}
+function setRive(mode){
+  const layer=document.getElementById('rive-layer');
+  layer.classList.toggle('on', !!mode);
+  layer.classList.toggle('dark', mode==='dark');
+  if (!mode){ if(riveApp) riveApp.pause(); riveMode=null; return; }
+  if (riveApp) riveApp.play();
+  if (mode===riveMode) return;
+  riveMode=mode;
+  if (riveVM) for (const [k,v] of Object.entries(RIVE_MODES[mode])) { try{ riveVM.color(k).value = v|0; }catch(e){} }
+}
+
+/* ================= screens ================= */
+// Hotspots use Figma coordinates (390 × 844).
+const hs = (x,y,w,h,go,label,r) => `<button class="hot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${r?`border-radius:${r}px`:''}" data-go="${go}" aria-label="${label}"></button>`;
+const BTN1 = (go,l)=>hs(16,711,358,48,go,l);
+const BTN2 = (go,l)=>hs(16,767,358,48,go,l);
+const XBTN = (go)=>hs(12,56,40,40,go,'Close',20);
+const img  = (f,alt) => `<img class="full" src="img/${f}.png" alt="${alt}">`;
+const img2 = (f,alt) => `<img class="full" src="../v2/img/${f}.png" alt="${alt}">`;   // shared with concept A
+const LEFT = d => 7-d;   // days left after finishing day d
+
+const SCREENS = {
+  entry:   {label:'App open', rive:null, html:()=>`<div class="scr white">${img2('learn-entry','Learn tab')}</div>`},
+  offer:   {label:'Offer', rive:'dark', html:()=>`<div class="scr">${img('fg7-restore','Restore your streak, 30. Learn for 7 days in a row. 15 days left to start.')}${BTN1('accept','Restore my streak')}${BTN2('learnPre','Not now')}</div>`},
+  pstart:  {label:'Do a lesson today', rive:'dark', html:()=>`<div class="scr">${img('fg7-pstart','Do a lesson today, day 1 of 7')}${XBTN('learnDay')}${BTN2('lesson','Start a lesson')}</div>`},
+  lesson:  {label:()=>`Day ${S.day} · Lesson`, rive:null, html:()=>`<div class="scr white">${img('lesson','Any streak-eligible lesson')}${BTN2('finishLesson','Continue')}</div>`},
+  dayDone: {label:()=>`Day ${S.day} done`, rive:'dark', html:()=>{
+    const d=S.day, alt=`Keep it going, ${d} of 7 lanterns lit, ${LEFT(d)} more ${LEFT(d)===1?'day':'days'}`;
+    const t = d===1 ? `<div class="dtext">Come back tomorrow. Learn for 6 more days in<br>a row to restore your 30-day streak.</div>` : '';
+    return `<div class="scr">${img('fg7-d'+d, alt)}${t}${XBTN('learnDay')}${BTN2('learnDay','Close')}</div>`; }},
+  learnDay:{label:()=>`Learn · day ${S.day}`, rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(147,365,94,94,'nodeLesson','Next lesson',24)}${hs(322,177,50,50,'streakDay','Streak Restore shortcut',25)}${hs(330,50,56,36,'streakDay','Streak',18)}</div>`},
+  streakDay:{label:'Streak view', rive:null, html:()=> S.doneToday
+    ? `<div class="scr white">${img('sv-done','Streak view, done for today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}</div>`
+    : `<div class="scr white">${img('sv-pending','Streak view, do a lesson today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}${hs(112,246,116,42,'lesson','Do a lesson',14)}</div>`},
+  learnPre:{label:'Learn · shortcut', rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(322,177,50,50,'svStart','Streak Restore shortcut',25)}${hs(330,50,56,36,'svStart','Streak',18)}${hs(147,365,94,94,'preLesson','Next lesson',24)}</div>`},
+  svStart: {label:'Streak view', rive:null, html:()=>`<div class="scr white">${img('sv-start','Streak view with the Streak Restore widget, not started')}${hs(8,52,40,40,'learnPre','Close',20)}${hs(96,476,170,42,'offer','Restore my streak',14)}${hs(112,246,116,42,'preLesson','Do a lesson',14)}</div>`},
+  complete:{label:'Restored!', rive:'dark', html:()=>`<div class="scr">${img('fg7-complete','Streak restored, 30, all 7 lanterns lit')}${BTN1('share','Share')}${BTN2('ms30','Continue')}</div>`},
+  ms30:    {label:'Streak 30 → 31', rive:null, html:()=>`<div class="scr white" data-go="ms31">${img2('ms30','Streak 30')}</div>`, auto:['ms31',900]},
+  ms31:    {label:'31', rive:null, noFlow:true, html:()=>`<div class="scr white pop" data-go="after31">${img2('ms31','Streak 31')}</div>`, auto:['after31',1600]},
+  prog31:  {label:'31 day streak', rive:null, html:()=>`<div class="scr white">${img2('prog31','31 day streak, progress to next milestone')}${BTN1('learn31','Continue')}${BTN2('share','Share')}</div>`},
+  ms60:    {label:'Milestone', rive:null, html:()=>`<div class="scr white">${img2('ms60','Streak Milestone reached')}${BTN1('rewards','Claim reward')}${BTN2('share','Share')}</div>`},
+  rewards: {label:'Rewards', rive:null, html:()=>`<div class="scr white">${img2('rewards','You earned 2000 Banana Points')}${BTN2('learn31','Continue')}</div>`},
+  learn31: {label:'Learn · 31', rive:null, html:()=>`<div class="scr white">${img2('learn-31','Learn tab, streak 31')}</div>`},
+  share:   {label:'Share', rive:null, noFlow:true, html:()=>`<div class="scr white">${img2('share','Share your streak')}<div class="sharecard" role="img" aria-label="Share image: ${S.shareN}, I’m back with my ${S.shareN}-day streak with Ling!"><div class="k"><div class="n">${S.shareN}</div><div class="t">I’m back with my ${S.shareN}-day streak with Ling!</div></div></div>${hs(8,48,48,48,'shareClose','Close',24)}${BTN2('shareSheet','Share')}</div>`},
+};
+const lbl = k => { const l=SCREENS[k].label; return typeof l==='function' ? l() : l; };
+
+/* ================= scenarios ================= */
+const SCENARIOS = {
+  s1:{label:'S1 · Restore a 30-day streak in 7 days', start:'entry', day:0},
+  s2:{label:'S2 · Not now → shortcut & Streak view', start:'offer', day:0},
+  s3:{label:'S3 · Mid-challenge, day 4 (no lesson yet)', start:'learnDay', day:4},
+  s4:{label:'S4 · Missed a day (not designed)', start:'learnDay', day:3, missed:true},
+};
+const S = {scenario:'s1', screen:'entry', day:0, doneToday:false, milestone:false, shareN:30, shareBack:'complete'};
+function flowSteps(){
+  const tail = S.milestone ? ['ms60','rewards'] : ['prog31'];
+  return {
+    s1: S.day===7 ? ['learnDay','lesson','complete','ms30',...tail,'learn31'] : ['entry','offer','pstart','lesson','dayDone','learnDay','streakDay'],
+    s2: ['offer','learnPre','svStart'],
+    s3: ['learnDay','streakDay','lesson','dayDone'],
+    s4: ['learnDay'],
+  }[S.scenario];
+}
+
+/* ================= notes (Figma labels + dev notes) ================= */
+const N = {
+  entry:[['Dev note','App open after losing a 30+ day streak, while eligible. The offer shows once.'],['proto','Prototype: the offer opens on its own after a moment. Learn tab image is shared with concept A.']],
+  offer:[['Dev note','StreakRestore.tsx. txt_desc_streakrestore_start: "Start the Restore Streak challenge and learn for 7 days in a row to recover your %d-day Streak." txt_days_left_to_start: "%d days left to start." Restore my streak → challenge starts today (day 1). Not now → Learn tab (S2).'],['q','Copy: "Restore Streak challenge" here vs "Streak Restore" on the widget, and "Streak" with a capital S. Same name everywhere?']],
+  pstart:[['Dev note','StreakRestoreProgressStart.tsx, right after accepting. txt_streakrestore_do_a_lesson_title "Do a lesson today", txt_desc_streakrestore_do_a_lesson, btn_start_a_lesson. Today’s lantern is red, the rest grey.'],['q','If the user already did a lesson today before accepting, does today count as day 1 straight away?'],['q','Lantern labels start at Mon in Figma. If the challenge starts on a Wednesday, do the labels start at Wed (rolling 7 days)?']],
+  lesson:[['Dev note','LessonPlaceholder: any vocabulary lesson, Flashcard flip or review that already counts for a streak day. No special lesson UI. One per day is enough; more lessons that day don’t add progress.'],['proto','Prototype: the placeholder frame stands in for the real lesson. Continue finishes it.']],
+  dayDone:[['Dev note','StreakRestoreProgressDoneToday.tsx after the day’s first eligible lesson. txt_streakrestore_step_1_complete_title "Keep it going". txt_desc_streakrestore_done_today "Come back tomorrow. Learn for %d more days in a row to restore your %d-day streak." On day 6: txt_desc_streakrestore_done_today_singular. Close or ✕ → Learn tab.'],['proto','Figma has days 2–6 (frames named 2nd–5th and 7th day). Day 1 is made here from the day 2 art: lantern 2 greyed out and the text redrawn with "6 more days". Please add a day 1 frame to Figma.']],
+  learnDay:[['Dev note','Learn tab during the challenge: the Streak Restore shortcut (FloatIcon with the lantern) stays until the challenge ends. Streak counter = the new streak the user is building.'],['proto','Tap the lesson to do today’s lesson, the lantern or the streak counter for the Streak view. Use "Next day" in the panel to move to tomorrow.'],['q','The Figma frame shows a streak of 4 at the top. During the challenge the counter shows the new streak (1–6), and before it starts it shows 0.']],
+  streakDay:[['Dev note','Streak view, ItemWidgetStreakChallenge. Done today: txt_streakrestore_widget_progress "Streak Restore: %d/%d" + txt_desc_streakrestore_done_today. Not done yet: txt_desc_streakrestore_widget_today_pending "Complete a lesson today! Learn for %d more days…" Do a lesson → lesson.'],['proto','Figma shows 1/7 only, so every day uses the 1/7 frames here.'],['q','The not-started Streak view shows "Restore Token: 0 · Restores your longest streak", the in-progress ones show "Streak Savers: 0". Which widget is meant to sit below the challenge?']],
+  learnPre:[['Dev note','Not now → Learn tab. The lantern shortcut shows until the 15-day start deadline. Tap → Streak view (concept A opens the offer directly).'],['proto','Same Figma Learn frame as during the challenge (streak counter shows 4 in Figma; should be 0 here).']],
+  svStart:[['Dev note','Streak view before starting. txt_streakrestore_title "Streak Restore", txt_desc_streakrestore_7days_widget "Commit to learning for 7 consecutive days to restore your %d-day streak. You have 15 days left to begin." Restore my streak → offer.'],['q','"15 days left to begin" is hard-coded in the label. Should it be %d so it counts down?']],
+  complete:[['Dev note','StreakRestoreComplete.tsx on day 7 after the lesson. txt_streakrestore_restored_title "Streak restored!", txt_desc_streakrestore_restored "You finished the challenge. Your %d-day streak is back!" Share → StreakShare. Continue → streak screen.'],['q','Mike’s notes: the restored streak replaces the current streak. On day 7 the current streak is already 7, so replacing it with 30 drops those 7 days. Restore to 30 or to 37 (30 + 7)?']],
+  streak:[['Dev note','Existing streak screen, as in concept A: N → N+1, then a milestone if N+1 is one, plus queued rewards.'],['proto','Prototype: shows 30 → 31 like concept A. With "30 + 7" it would be 37. Toggle "lands on a milestone" for the milestone and rewards screens (60-day example).']],
+  share:[['Dev note','Same StreakShare as concept A (txt_desc_streakrestore_back).'],['proto','From "Streak restored!" the image shows 30, later 31.']],
+  learn31:[['Dev note','Shortcut and widget removed. Fire lit, streak N+1.']],
+};
+function notesFor(){
+  const k=S.screen;
+  if (['ms30','ms31','prog31','ms60','rewards'].includes(k)) return N.streak;
+  return N[k]||[];
+}
+
+/* ================= edge cases (7-day) ================= */
+const EDGE = [
+  ['open','<b>Missed a day.</b> The core rule is still open: the challenge ends, restarts at 0/7, or a Streak Saver covers the day. If it ends, is the offer gone or can the user start again before the 15-day deadline? (S4)'],
+  ['open','<b>Streak Savers during the challenge.</b> Savers are auto-applied on a missed day. If one is used, does that day count for the challenge, keep it paused, or break it?'],
+  ['open','<b>Restored value.</b> Replace the current 7-day streak with 30, or add them (37)? Replacing loses the week the user just learned.'],
+  ['open','<b>Previous or longest streak.</b> From the Figma notes: restore the most recent 30+ streak or the longest one, and hide the offer when the current streak is already longer than the lost one.'],
+  ['open','<b>Start day.</b> Lesson done today before tapping Restore my streak: does today count as day 1? And does the lantern row start at the start weekday?'],
+  ['open','<b>Start deadline vs finish.</b> 15 days to start, but a challenge started on day 15 ends on day 21. Allowed? The offer and widget copy should make the deadline clear.'],
+  ['open','<b>Another break while restoring.</b> If the challenge fails, the user has also lost the new 1–6 day streak. That loss is under 30 days, so it should not trigger a new offer. Is the original 30-day offer still valid?'],
+  ['open','<b>Quitting.</b> The 7-day screens have ✕ / Close but no way to stop the challenge. Is there a Quit option (Streak view info button?), or does it just run out?'],
+  ['open','<b>Midnight and time zones.</b> A lesson at 23:59 vs 00:01, travelling across time zones, or changing the device clock. Use the same local-day rule as the streak.'],
+  ['open','<b>Language pair switch.</b> The streak is shared across pairs. Does the challenge continue on the new pair (like the streak) or end (concept A ends it)?'],
+  ['open','<b>Cooldown.</b> After a restore, can the user restore again if the streak breaks within 30 days? Concept A: no, they see the normal "streak ended" screen.'],
+  ['open','<b>Milestones and rewards.</b> Milestones already claimed before the break (e.g. 30 days) should not pay out again when the streak comes back.'],
+  ['open','<b>Offline and other devices.</b> Lessons done offline or on another device must count for the right day once synced.'],
+  ['ok','<b>Lost under 30 days</b> or a restore used in the last 30 days: no offer, same "streak ended" screen as concept A.'],
+  ['ok','<b>More than one lesson a day</b> counts once (one lantern per day).'],
+  ['ok','<b>Which lessons count:</b> any lesson that already counts for a streak day (vocabulary, Flashcard flip, review).'],
+  ['ok','<b>Pushes:</b> at most one restore push a day, stop when restored, quit, expired or the pair changes (B1–B8 in the Notifications section).'],
+  ['gap','<b>Figma gaps:</b> no day 1 "6 more days" frame; Streak view only at 1/7; no screen for a missed day or quitting.'],
+];
+document.getElementById('edgeList').innerHTML = EDGE.map(([t,h])=>`<li><span class="tag ${t}">${t==='ok'?'Covered':t==='gap'?'Figma gap':'Open'}</span>${h}</li>`).join('');
+
+/* ================= render & navigation ================= */
+let autoT=null, toastT=null;
+function show(screen){
+  clearTimeout(autoT);
+  S.screen=screen;
+  const def=SCREENS[screen];
+  setRive(def.rive);
+  document.getElementById('stage').innerHTML = def.html();
+  if (def.auto) autoT=setTimeout(()=>go(def.auto[0]), def.auto[1]);
+  renderPanel();
+}
+function go(a){
+  switch(a){
+    case 'accept': S.day=1; S.doneToday=false; return show('pstart');
+    case 'finishLesson':
+      if (S.doneToday){ show('learnDay'); return toast('Already done today: more lessons don’t add progress.'); }
+      S.doneToday=true; return show(S.day>=7 ? 'complete' : 'dayDone');
+    case 'nodeLesson': return show('lesson');
+    case 'preLesson': return toast('A normal lesson. It doesn’t start the challenge.');
+    case 'learnDay': show('learnDay'); if (S.doneToday && S.day<7) toast('Day '+S.day+' done. Use "Next day" in the panel to move to tomorrow.'); return;
+    case 'after31': return show(S.milestone?'ms60':'prog31');
+    case 'share': S.shareBack=S.screen; S.shareN = S.screen==='complete' ? 30 : 31; return show('share');
+    case 'shareClose': return show(S.shareBack);
+    case 'shareSheet': return toast('Opens the phone share sheet with this image (e.g. Instagram story).');
+    case 'restart': return restart();
+    default: if (SCREENS[a]) show(a);
+  }
+}
+function nextDay(){
+  if (!S.day || S.day>=7) return;
+  if (!S.doneToday) return missed();
+  S.day++; S.doneToday=false; show('learnDay');
+  toast(S.day===7 ? 'Day 7: one more lesson restores the streak.' : 'Day '+S.day+' of 7. No lesson yet today.');
+}
+function missed(){
+  show('learnDay');
+  const e=document.createElement('div'); e.className='endcard';
+  e.innerHTML=`<div><b>Missed a day</b>Day ${S.day} ended without a lesson. This isn’t designed yet. Options for the team:
+    <ul><li>The challenge ends. The offer comes back only if the start deadline hasn’t passed.</li>
+    <li>The challenge restarts at 0/7.</li><li>A Streak Saver covers the day and the challenge continues.</li></ul>
+    <div class="btns"><button data-go="restart">Restart scenario</button></div></div>`;
+  document.getElementById('stage').appendChild(e);
+}
+function toast(msg){
+  clearTimeout(toastT); document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.getElementById('stage').appendChild(t); toastT=setTimeout(()=>t.remove(),2600);
+}
+function restart(){
+  const sc=SCENARIOS[S.scenario]; S.day=sc.day; S.doneToday=false;
+  if (sc.missed){ S.day=3; return missed(); }
+  show(sc.start);
+  if (sc.start==='entry') autoT=setTimeout(()=>go('offer'),1000);
+}
+
+function renderPanel(){
+  document.getElementById('segScenario').innerHTML=Object.entries(SCENARIOS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${S.scenario===k}">${v.label}</button>`).join('');
+  // simulated day
+  const started = S.day>0;
+  document.getElementById('dayState').textContent = !started ? 'Challenge not started.'
+    : S.screen==='complete' || ['ms30','ms31','prog31','ms60','rewards','learn31','share'].includes(S.screen) ? 'Challenge complete. Streak restored.'
+    : `Day ${S.day} of 7 · ${S.doneToday ? 'lesson done today' : 'no lesson yet today'}`;
+  document.getElementById('segDay').innerHTML = [1,2,3,4,5,6,7].map(d=>`<button data-d="${d}" aria-pressed="${started && S.day===d}">Day ${d}</button>`).join('');
+  const nb=document.getElementById('nextDay');
+  nb.disabled = !started || S.day>=7;
+  nb.textContent = started && !S.doneToday && S.day<7 ? 'Next day (skip today) →' : 'Next day →';
+  // flow
+  const steps=flowSteps(), cur = S.screen==='ms31' ? 'ms30' : S.screen==='share' ? S.shareBack : S.screen;
+  document.getElementById('flow').innerHTML = steps.map((f,i)=>`${i?'<span class="arr">→</span>':''}<button class="${cur===f?'on':''}" data-step="${f}">${lbl(f)}</button>`).join('');
+  document.getElementById('notes').innerHTML = notesFor().map(([t,txt])=>{
+    const cls = t==='q'?'note q':t==='proto'?'note proto':'note';
+    const head = t==='q'?'Question':t==='proto'?'Prototype':t;
+    return `<div class="${cls}"><b>${head}</b>${txt}</div>`;
+  }).join('');
+}
+
+const phone=document.getElementById('phone');
+phone.addEventListener('click', e=>{const t=e.target.closest('[data-go]'); if(t){ e.stopPropagation(); go(t.dataset.go);} });
+document.getElementById('segScenario').addEventListener('click', e=>{const b=e.target.closest('button'); if(!b)return; S.scenario=b.dataset.k; restart();});
+document.getElementById('segDay').addEventListener('click', e=>{const b=e.target.closest('button'); if(!b)return; S.day=+b.dataset.d; S.doneToday=false; show('learnDay');});
+document.getElementById('nextDay').onclick = nextDay;
+document.getElementById('flow').addEventListener('click', e=>{const b=e.target.closest('[data-step]'); if(!b)return;
+  const k=b.dataset.step;
+  if (['pstart','lesson','dayDone','learnDay','streakDay'].includes(k) && !S.day) S.day=1;
+  if (k==='dayDone') S.doneToday=true;
+  if (k==='complete') { S.day=7; S.doneToday=true; }
+  show(k);});
+document.getElementById('milestone').onchange = e=>{S.milestone=e.target.checked; if(['prog31','ms60','rewards'].includes(S.screen)) show(S.milestone?'ms60':'prog31'); else renderPanel();};
+document.getElementById('hints').onchange = e=>phone.classList.toggle('hints', e.target.checked);
+document.getElementById('reset').onclick = restart;
+
+function fit(){
+  const wrap=document.getElementById('phoneWrap');
+  const narrow = innerWidth<=920;
+  const availW = narrow ? innerWidth-32 : innerWidth-32-24-460;
+  const availH = narrow ? 2000 : innerHeight-32;
+  const k = Math.min(1, (availW-20)/390, (availH-20)/844);
+  phone.style.transform=`scale(${k})`;
+  wrap.style.width=(390*k)+'px'; wrap.style.height=(844*k)+'px';
+}
+addEventListener('resize', fit); fit();
+const qs=new URLSearchParams(location.search).get('s'); if (SCENARIOS[qs]) S.scenario=qs;
+restart();
+</script>
+</body>
+</html>

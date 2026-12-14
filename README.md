@@ -10,6 +10,7 @@ Design prototypes for Ling features, as plain static web pages hosted on GitHub 
 | `ling-wrapped/` | Ling Wrapped 2026 year recap (Rive animations; build scripts in `ling-wrapped/source/`) | https://mike-lingapp.github.io/prototypes/ling-wrapped/ |
 | `streak-comeback/` | Streak comeback flow draft (design I3) | https://mike-lingapp.github.io/prototypes/streak-comeback/ |
 | `streak-comeback/v2/` | Streak comeback v2 · Streak Restore click-through (Rive embers) | https://mike-lingapp.github.io/prototypes/streak-comeback/v2/ |
+| `streak-comeback/7-day/` | Streak comeback concept B · 7-day learning challenge click-through, with edge cases | https://mike-lingapp.github.io/prototypes/streak-comeback/7-day/ |
 
 Each new feature gets its own folder and a card on the root `index.html`. Old links stay working: nothing is moved or renamed without leaving a redirect.
 
