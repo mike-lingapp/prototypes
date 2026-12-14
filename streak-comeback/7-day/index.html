@@ -175,12 +175,12 @@ const SCREENS = {
   entry:   {label:'App open', rive:null, html:()=>`<div class="scr white">${img2('learn-entry','Learn tab')}</div>`},
   offer:   {label:'Offer', rive:'dark', html:()=>`<div class="scr">${img('fg7-restore','Restore your streak, 30. Learn for 7 days in a row. 15 days left to start.')}${BTN1('accept','Restore my streak')}${BTN2('learnPre','Not now')}</div>`},
   pstart:  {label:'Do a lesson today', rive:'dark', html:()=>`<div class="scr">${img('fg7-pstart','Do a lesson today, day 1 of 7')}${XBTN('learnDay')}${BTN2('lesson','Start a lesson')}</div>`},
-  lesson:  {label:()=>`Day ${S.day} · Lesson`, rive:null, html:()=>`<div class="scr white">${img('lesson','Any streak-eligible lesson')}${BTN2('finishLesson','Continue')}</div>`},
-  dayDone: {label:()=>`Day ${S.day} done`, rive:'dark', html:()=>{
+  lesson:  {label:()=>`Day ${S.day||1} · Lesson`, rive:null, html:()=>`<div class="scr white">${img('lesson','Any streak-eligible lesson')}${BTN2('finishLesson','Continue')}</div>`},
+  dayDone: {label:()=>`Day ${S.day||1} done`, rive:'dark', html:()=>{
     const d=S.day, alt=`Keep it going, ${d} of 7 lanterns lit, ${LEFT(d)} more ${LEFT(d)===1?'day':'days'}`;
     const t = d===1 ? `<div class="dtext">Come back tomorrow. Learn for 6 more days in<br>a row to restore your 30-day streak.</div>` : '';
     return `<div class="scr">${img('fg7-d'+d, alt)}${t}${XBTN('learnDay')}${BTN2('learnDay','Close')}</div>`; }},
-  learnDay:{label:()=>`Learn · day ${S.day}`, rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(147,365,94,94,'nodeLesson','Next lesson',24)}${hs(322,177,50,50,'streakDay','Streak Restore shortcut',25)}${hs(330,50,56,36,'streakDay','Streak',18)}</div>`},
+  learnDay:{label:()=>`Learn · day ${S.day||1}`, rive:null, html:()=>`<div class="scr white">${img('learn7','Learn tab with the Streak Restore shortcut')}${hs(147,365,94,94,'nodeLesson','Next lesson',24)}${hs(322,177,50,50,'streakDay','Streak Restore shortcut',25)}${hs(330,50,56,36,'streakDay','Streak',18)}</div>`},
   streakDay:{label:'Streak view', rive:null, html:()=> S.doneToday
     ? `<div class="scr white">${img('sv-done','Streak view, done for today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}</div>`
     : `<div class="scr white">${img('sv-pending','Streak view, do a lesson today, Streak Restore 1 of 7')}${hs(8,52,40,40,'learnDay','Close',20)}${hs(112,246,116,42,'lesson','Do a lesson',14)}</div>`},
