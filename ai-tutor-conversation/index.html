@@ -119,7 +119,7 @@ img{display:block}.th{font-family:'Noto Sans Thai Looped','Noto Sans',sans-serif
   <button id="sAgain">Hear Gaia’s line again</button><label><input type="checkbox" id="slow"> Slow motion (half speed)</label><button id="sEnd">Jump to the last step</button><button id="sStart">Start over</button>
   <p style="margin-top:16px">Placeholder voice. The romanisation is a draft.</p></aside>
 <audio id="audio" preload="auto"></audio>
-<script src="../gaia-lip-sync/draft-mouths.js"></script><script src="smooth-gaia.js"></script><script src="script.js"></script>
+<script src="../gaia-lip-sync/draft-mouths.js?v=3"></script><script src="smooth-gaia.js?v=3"></script><script src="script.js"></script>
 <script>
 const $=id=>document.getElementById(id),G=window.GAIA_LINES,L=window.LEARNER_LINES,audio=$('audio');
 const GOALS=['Say hello','Say what drink they want','Say hot or iced','Say how sweet','Say the size','Pay or ask the price','Say thank you or goodbye'];
@@ -131,7 +131,8 @@ const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 
 /* ---------- Gaia ---------- */
 const gaia=new Draft($('gaia'),'T');
-let talk=null,last=performance.now(); // talk: {line, t0 (clock start), rate, end}
+let talk=null,joy=0,last=performance.now(); // joy: 0 = rest, 1 = Smiling open, once completed
+// talk: {line, t0 (clock start), rate, end}
 function mouthTime(now){ // smooth clock, pulled back to the audio when they drift apart
   let t=(now-talk.t0)*talk.rate;
   if(talk.sound){if(audio.paused||audio.ended)return talk.held??t;const a=audio.currentTime*1000;const off=t-a,fix=Math.abs(off)>90?off:off*.08;talk.t0+=fix/talk.rate;t-=fix;talk.held=t}
@@ -143,7 +144,7 @@ function poseNow(ms){
 }
 function frame(now){
   const dt=Math.min(100,now-last);last=now;let ms=0;
-  if(talk){ms=Math.max(0,mouthTime(now));gaia.show(mixAt(talk.line.track,ms,80))}else gaia.show([[REST,1]]);
+  if(talk){ms=Math.max(0,mouthTime(now));joy=0;gaia.show(mixAt(talk.line.track,ms,80))}else{joy=calm?+(s.turn==='done'):joy+((s.turn==='done')-joy)*(1-Math.exp(-dt/110));gaia.show(joy<.002?[[REST,1]]:joy>.998?[['SO',1]]:[[REST,1-joy],['SO',joy]])}
   gaia.pose(poseNow(ms),dt);requestAnimationFrame(frame);
 }
 /* Speak a line, then call next. A newer say() or hush() cancels the old one. */
