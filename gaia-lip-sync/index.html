@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Gaia lip sync test</title>
+<style>
+a{color:#006EB2}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px 16px 48px;font:16px/1.5 system-ui,sans-serif;color:#29353D;background:#F9FAFB}
+main{max-width:920px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:0;color:#5C788A}
+section{background:#fff;border:1px solid #E3E8EC;border-radius:12px;padding:16px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.file{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid #CBD5DC;border-radius:10px;background:#fff;color:#29353D;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:#006EB2}
+button[aria-pressed=true]{background:#E5F3FC;border-color:#006EB2;color:#00568C;font-weight:600}
+button:focus-visible,input:focus-visible,.file:focus-within,#tl:focus-visible{outline:3px solid #7CC4F2;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#play{background:#006EB2;border-color:#006EB2;color:#fff;font-weight:600;min-width:96px;justify-content:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stage{background:#242424;border-radius:12px;overflow:hidden;color:#fff}
+.view{position:relative;aspect-ratio:1/.66;overflow:hidden}
+.view canvas{position:absolute;width:190%;left:-45%;top:50%;transform:translateY(-56%);aspect-ratio:1}
+.cap{padding:12px 14px;border-top:1px solid #3c3c3c;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cap b{font-size:15px}.now{font-variant-numeric:tabular-nums;color:#C9D6DE}
+#tl{display:block;width:100%;height:150px;margin-top:12px;cursor:pointer;border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#5C788A;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.small{font-size:14px}.sep{width:1px;height:24px;background:#E3E8EC}
+label.ctl{font-size:14px;display:inline-flex;align-items:center;gap:8px}
+input[type=text]{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid #CBD5DC;border-radius:10px;flex:1;min-width:200px}
+#own{margin-top:12px;padding-top:12px;border-top:1px solid #E3E8EC}
+#msg{font-size:14px;color:#B3261E;margin-top:8px}#msg:empty{display:none}
+.draft{position:absolute;inset:0;width:100%;height:100%}
+.draft .armR,.draft .armL{fill:none;stroke:#89cffa;stroke-width:10;stroke-linecap:round}
+.draft .body{animation:float 3.2s ease-in-out infinite alternate}.draft .eyes{transform-origin:224px 208.8px;animation:blink 4.6s infinite}
+@keyframes float{from{transform:translateY(-3px)}to{transform:translateY(4px)}}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.draft .body,.draft .eyes{animation:none}}
+.tag{font-size:12px;color:#5C788A;margin-left:6px;font-weight:400}
+@media(max-width:560px){.stages{gap:8px}.sep{display:none}.cap{padding:10px}}
+</style></head>
+<body><main>
+<h1>Gaia lip sync test</h1>
+<div class="row" id="views" role="group" aria-label="Compare" style="margin:12px 0"></div>
+<p id="introS" hidden>Same mouths, same timing. Left jumps from one mouth to the next; right blends between them while the top teeth stay put.</p>
+<p id="introD">Same clip. Left is Gaia as in the app today, with the app’s own mouth timing. Right is the latest version: redrawn mouths that blend into each other, timed to the words.</p>
+<p id="introG" hidden>Same clip, two methods. Left follows timed mouth shapes; right guesses the shape from the sound, using the rules in the Ling app. The guess follows the iOS version; Android measures sound differently.</p>
+
+<p class="small" id="guide" style="margin-top:4px" hidden><a href="visemes/index.html">Mouth drawing guide</a></p>
+<section>
+  <h2>Clip</h2>
+  <div class="row" id="clips"></div>
+  <div class="row" style="margin-top:8px">
+    <label class="file">Upload audio<input type="file" id="fAudio" accept="audio/*"></label>
+    <label class="file">Upload timed shapes (JSON)<input type="file" id="fJson" accept=".json,application/json"></label>
+  </div>
+  <form id="own" class="row" hidden>
+    <input type="text" id="words" aria-label="What Gaia says in this clip" placeholder="No timing file? Type what Gaia says (Latin letters)">
+    <button>Estimate timing</button>
+  </form>
+  <p class="small" id="info" style="margin-top:8px"></p>
+  <div id="msg" role="alert"></div>
+</section>
+
+<div class="stages">
+  <div class="stage"><div class="view"><canvas id="cT" role="img" aria-label="Gaia, timed shapes"></canvas><svg id="draftL" class="draft" viewBox="23 80 402 265" role="img" aria-label="Draft Gaia, swapped mouths"></svg></div><div class="cap"><b id="tName">Timed shapes</b><span class="now" id="nT"></span></div></div>
+  <div class="stage"><div class="view"><canvas id="cG" role="img" aria-label="Gaia, audio guess"></canvas><svg id="draft" class="draft" viewBox="23 80 402 265" role="img" aria-label="Draft Gaia, smooth mouths"></svg></div><div class="cap"><b id="gName">Audio guess</b><span class="now" id="nG"></span></div></div>
+</div>
+
+<section>
+  <div class="row">
+    <button id="play" disabled>Play</button>
+    <span class="sep"></span>
+    <span class="row" id="speeds" role="group" aria-label="Speed"></span>
+    <span class="sep"></span>
+    <label class="ctl" id="ibL"><input type="checkbox" id="ib" checked> In-betweens (left)</label>
+    <label class="ctl" id="sameL"><input type="checkbox" id="same"> Give both the new timing</label>
+    <label class="ctl" id="smL">Smoothing <input type="range" id="sm" min="20" max="200" step="10" value="80"> <span id="smV" style="min-width:52px">80 ms</span></label>
+    <label class="ctl">Shift mouth <input type="range" id="lead" min="-200" max="200" step="10" value="0"> <span id="leadV" style="min-width:58px">0 ms</span></label>
+  </div>
+  <canvas id="tl" tabindex="0" role="slider" aria-label="Clip position" aria-valuemin="0"></canvas>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section id="poseBox">
+  <h2>Poses</h2>
+  <div class="row" id="poses" role="group" aria-label="Poses"></div>
+  <p class="small" style="margin-top:8px">The app's Gaia component uses only the first three today. The rest are in the Rive file.</p>
+</section>
+<section>
+  <h2>Mouth shapes</h2>
+  <div class="row" id="mouths" role="group" aria-label="Mouth shapes"></div>
+</section>
+</main>
+<script src="draft-mouths.js"></script><script src="../ai-tutor-conversation/smooth-gaia.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.js"></script>
+<script>const DEV=/^(localhost|127\.0\.0\.1|)$/.test(location.hostname); // Mike's Mac: files that are not published
+if(location.protocol==='file:')document.write('<script src="gaia-offline.js"><\/script>');if(DEV)document.write('<script src="app-guess.js"><\/script>')</script>
+<script>
+const $=id=>document.getElementById(id);
+const OFF=0, RATE=48000, sum=a=>a.reduce((x,y)=>x+y,0); // REST, Draft and mixAt come from smooth-gaia.js
+const LOCAL=window.OFFLINE, bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer; // set only on file://
+const SHAPES=['Off','AE','UR','AH','EH','EE','OO','MBP','CH','DGK','TH','FV','Rest','OH','L','S/Z'];
+const BETWEEN={A:'Small open',B:'Small wide',C:'Small round'}, LEAD_IN={1:'A',3:'A',4:'A',14:'A',5:'B',15:'B',10:'B',9:'B',6:'C',13:'C',2:'C',8:'C'}, CLOSED=[7,11,12], IB_MS=35;
+const TO12={13:6,14:10,15:9}, to12=v=>TO12[v]||v; // nearest shape in the current Rive file
+const GROUPS=[['Open','#E8743B',[1,3,4]],['Wide','#D9A400',[5]],['Round','#8E5BD0',[2,6,13]],['Lips closed or on teeth','#D0427A',[7,11]],['Tongue and teeth','#2A8FBD',[8,9,10,14,15]],['Rest','#D5DDE3',[12]]];
+const COLOR={};GROUPS.forEach(([,c,ids])=>ids.forEach(i=>COLOR[i]=c));
+const CLIPS={en:'English',es:'Spanish',th:'Thai'};
+const POSES=['idle','speaking','listening','thinking','greeting','happy','congratulating','goodbye'];
+
+/* ---------- Timed shapes ---------- */
+const at=(track,ms)=>{let v=REST;for(const [t,id] of track){if(t>ms)break;v=id}return v};
+// Draft mouth: opening from a closed mouth passes through a small in-between first.
+function draftAt(track,ms){let v=REST,p=REST,s=0;for(const [t,id] of track){if(t>ms)break;p=v;v=id;s=t}
+  return $('ib').checked&&ms-s<IB_MS&&CLOSED.includes(p)&&LEAD_IN[v]||v}
+function parseTrack(o){
+  const t=Array.isArray(o)?o:o&&(o.track15||o.track);
+  if(!Array.isArray(t)||!t.length||!t.every(k=>Array.isArray(k)&&k[0]>=0&&Number.isInteger(k[1])&&k[1]>=1&&k[1]<=15)) throw 0;
+  return t.map(k=>[k[0],k[1]]).sort((a,b)=>a[0]-b[0]);
+}
+const RULES=[['th',10],['ch',8],['sh',8],['oo',6],['ou',6],['ow',6],['ee',5],['ea',5],['qu',9],['a',3],['e',4],['i',5],['y',5],['o',13],['u',6],['w',6],['r',2],['m',7],['b',7],['p',7],['f',11],['v',11],['j',8],['l',14],['s',15],['z',15],['h',0]];
+function wordShapes(w){const out=[];for(let i=0;i<w.length;){const r=RULES.find(r=>w.startsWith(r[0],i));const id=r?r[1]:9;if(id&&out[out.length-1]!==id)out.push(id);i+=r?r[0].length:1}return out}
+function voiced(x){
+  const n=RATE/50,e=[];for(let i=0;i+n<=x.length;i+=n){let t=0;for(let k=i;k<i+n;k++)t+=x[k]*x[k];e.push(Math.sqrt(t/n))}
+  const m=e.reduce((a,b)=>Math.max(a,b),0)*.03,s=[];let on=-1,last=0;
+  [...e,0,0,0,0,0,0].forEach((v,i)=>{if(v>m){if(on<0)on=i;last=i}else if(on>=0&&i-last>4){s.push([on*20,last*20+20]);on=-1}});return s;
+}
+function estimateTrack(text,x){ // spreads the letters evenly over the parts with sound
+  const ids=text.toLowerCase().normalize('NFD').replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean).flatMap(wordShapes),segs=voiced(x);
+  if(!ids.length||!segs.length) return null;
+  const wt=i=>[1,3,4,5,6,13].includes(i)?1.6:.8,all=sum(ids.map(wt)),len=sum(segs.map(s=>s[1]-s[0])),out=[];let done=0,si=-1,segEnd=0,base=0;
+  for(const id of ids){const p=done/all*len;while(p>=segEnd&&si<segs.length-1){if(si>=0)out.push([segs[si][1],REST]);si++;base=segEnd;segEnd+=segs[si][1]-segs[si][0]}
+    out.push([Math.round(segs[si][0]+p-base),id]);done+=wt(id)}
+  out.push([segs[segs.length-1][1],REST]);return out.sort((a,b)=>a[0]-b[0]);
+}
+
+/* ---------- Rive ---------- */
+class Gaia{
+  constructor(canvas){this.vm=null;this.want={state:'idle',viseme:OFF};this.canvas=canvas;
+    this.r=new rive.Rive({...(LOCAL?{buffer:bytes(LOCAL.riv)}:{src:'gaia_poses_for_ai_tutor.riv'}),canvas,artboard:'Gaia',stateMachine:'AI Tutor',autoplay:true,autoBind:true,layout:new rive.Layout({fit:rive.Fit.Contain}),
+      onLoad:()=>{this.r.resizeDrawingSurfaceToCanvas();this.vm=this.r.viewModelInstance;const w=this.want;this.want={};this.set(w.state,w.viseme)},
+      onLoadError:()=>say('Gaia could not load. Check your connection and reload.')});}
+  set(state,viseme){const w=this.want;if(w.state===state&&w.viseme===viseme)return;
+    if(this.vm){if(w.state!==state)this.vm.enum('state').value=state;if(w.viseme!==viseme)this.vm.number('viseme').value=viseme}
+    this.want={state,viseme}}
+}
+const gL=new Draft($('draftL'),'L');
+const gD=new Draft($('draft'),'R');
+$('guide').hidden=!DEV;
+let gT=null,gG=null,view='draft',heldTrack=[[0,REST]];
+const say=m=>$('msg').textContent=m;
+if(window.rive){rive.RuntimeLoader.setWasmUrl(LOCAL?'https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.50.0/rive.wasm':new URL('../ling-wrapped/rive.wasm',location.href).href);gT=new Gaia($('cT'));gG=new Gaia($('cG'))}
+else say('The Rive runtime could not load. Check your connection and reload.');
+
+/* ---------- State ---------- */
+const audio=new Audio();audio.preservesPitch=true;
+let clip=null,timed=null,timed12=null,guess=null,wave=null,dur=0,pose='idle',held=null,loadId=0,url=null;
+const group=(el,items,fn)=>items.forEach(([v,t,extra])=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=t;if(extra){const s=document.createElement('span');s.className='tag';s.textContent=extra;b.append(s)}b.onclick=()=>fn(v);el.append(b)});
+const press=(el,v)=>[...el.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+
+async function load(name,buf,track,note,saved){
+  const id=++loadId;audio.pause();say('');$('play').disabled=true;
+  let x;try{x=(await new OfflineAudioContext(1,1,RATE).decodeAudioData(buf.slice(0))).getChannelData(0)}catch(e){if(id===loadId){$('play').disabled=!clip;say('This browser cannot read that audio file. Try MP3, M4A or WAV.')}return}
+  if(id!==loadId)return;
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([buf]));audio.src=url;audio.playbackRate=audio.defaultPlaybackRate=speed;
+  clip=name;wave=x;dur=x.length/RATE*1000;guess=window.guessTrack?guessTrack(x):saved||null;setTimed(track,note);
+  press($('clips'),name);$('own').hidden=name in CLIPS;$('play').disabled=false;pose='idle';held=null;$('tl').setAttribute('aria-valuemax',Math.round(dur));
+}
+function setTimed(track,note){timed=track;if(track)track.est=note.startsWith('Estimated');timed12=track&&track.map(([t,v])=>[t,to12(v)]).filter((k,i,a)=>!i||a[i-1][1]!==k[1]);if(view==='guess')$('tName').textContent=named(track);$('info').textContent=note}
+async function loadSample(k){
+  const want=++loadId;
+  try{let b,t,q;if(LOCAL){b=bytes(LOCAL.clips[k].wav);t=parseTrack(LOCAL.clips[k].json)}else{const [a,j]=await Promise.all([fetch(`audio/${k}.wav`),fetch(`audio/${k}.json`)]);if(!a.ok||!j.ok)throw 0;b=await a.arrayBuffer();const o=await j.json();t=parseTrack(o);q=o.guess}
+    if(want===loadId)await load(k,b,t,'Placeholder computer voice, not Gaia’s real one. Word timing comes from the voice; shapes inside each word are spread evenly.',q)}
+  catch(e){if(want===loadId)say('The sample clip could not load.')}
+}
+group($('clips'),Object.entries(CLIPS),loadSample);
+$('fAudio').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await load(f.name,await f.arrayBuffer(),null,`${f.name}: add a timing file, or type the words below for an estimate.`)};
+$('fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!clip)return say('Choose or upload a clip first.');
+  try{setTimed(parseTrack(JSON.parse(await f.text())),`Timing from ${f.name}.`);say('')}catch(_){say('That file is not in the app’s format. It needs "track": [[milliseconds, shape 1–15], …].')}};
+$('own').onsubmit=e=>{e.preventDefault();const t=estimateTrack($('words').value,wave);if(t){setTimed(t,'Estimated from your text. Good for a rough look, not for judging accuracy.');say('')}else say('Type the words in Latin letters first.')};
+
+let speed=1;
+group($('speeds'),[[1,'1×'],[.5,'0.5×'],[.25,'0.25×']],v=>{speed=v;audio.playbackRate=audio.defaultPlaybackRate=v;press($('speeds'),v)});press($('speeds'),1);
+$('sm').oninput=e=>{$('smV').textContent=e.target.value+' ms'};
+$('lead').oninput=e=>{$('leadV').textContent=(e.target.value>0?'+':'')+e.target.value+' ms'};
+$('play').onclick=()=>{if(audio.paused){held=null;pose='idle';audio.play().catch(()=>say('Playback was blocked. Press Play again.'))}else audio.pause()};
+group($('poses'),POSES.map((p,i)=>[p,p[0].toUpperCase()+p.slice(1),i<3?'in app':'']),v=>{audio.pause();pose=v;held=null});
+group($('mouths'),[...SHAPES.slice(1).map((s,i)=>[i+1,`${i+1} ${s}`]),...Object.entries(BETWEEN).map(([k,n])=>[k,`${k} ${n}`])],v=>{audio.pause();held=held===v?null:v;heldTrack=[[0,heldTrack[heldTrack.length-1][1]],[performance.now()+$('sm').value/2,held||REST]];if(clip)audio.currentTime=0;pose=held?'speaking':'idle'});
+const curTrack=()=>!guess||$('same').checked?timed12:guess; // left side of Current vs latest
+const named=t=>t?(t.est?'Timed shapes (estimate)':'Timed shapes'):'No timed shapes';
+function setView(v){view=v;const d=v!=='guess',s=v==='smooth';press($('views'),v);$('introS').hidden=!s;$('introD').hidden=v!=='draft';$('introG').hidden=d;
+  $('cG').hidden=d;$('draft').style.display=d?'':'none';$('cT').hidden=s;$('draftL').style.display=s?'':'none';$('ibL').hidden=!s;$('smL').hidden=!d;$('sameL').hidden=v!=='draft';$('poseBox').hidden=d;tl.style.height=s?'106px':'';
+  $('tName').textContent=s?'Latest, swapped':d?'Current':named(timed);$('gName').textContent=d?s?'Latest, smooth':'Latest':'Audio guess';held=null;heldTrack=[[0,REST]];pose='idle';
+  [...$('mouths').children].forEach(b=>b.hidden=!d&&!(+b.dataset.v<=12));[[gT,!s],[gG,!d]].forEach(([g,on])=>on&&g&&g.vm&&g.r.resizeDrawingSurfaceToCanvas())}
+group($('views'),[['draft','Current vs latest'],['smooth','Swapped vs smooth'],['guess','Timed vs audio guess']],setView);
+$('legend').innerHTML=GROUPS.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
+
+/* ---------- Timeline ---------- */
+const tl=$('tl'),PADL=54;
+const seek=ms=>{if(clip)audio.currentTime=Math.max(0,Math.min(dur-1,ms))/1000};
+const fromX=e=>{const r=tl.getBoundingClientRect();seek((e.clientX-r.left-PADL)/(r.width-PADL)*dur)};
+tl.onpointerdown=e=>{tl.setPointerCapture(e.pointerId);fromX(e)};tl.onpointermove=e=>{if(e.buttons)fromX(e)};
+tl.onkeydown=e=>{const d={ArrowLeft:-40,ArrowRight:40}[e.key];if(d){e.preventDefault();seek(audio.currentTime*1000+d)}else if(e.key===' '){e.preventDefault();$('play').click()}};
+function draw(ms,lead){
+  const dpr=devicePixelRatio||1,W=tl.clientWidth,H=tl.clientHeight;if(tl.width!==Math.round(W*dpr)||tl.height!==Math.round(H*dpr)){tl.width=Math.round(W*dpr);tl.height=Math.round(H*dpr)}
+  const g=tl.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!wave)return;
+  const X=t=>PADL+t/dur*(W-PADL);g.font='12px system-ui';g.textBaseline='middle';g.fillStyle='#5C788A';g.fillText('Sound',0,26);const lanes=view==='smooth'?[['Timed',timed]]:view==='draft'?[['Current',curTrack()],['Latest',timed]]:[['Timed',timed12],['Guess',guess]];lanes.forEach(([n],i)=>g.fillText(n,0,80+44*i));
+  g.fillStyle='#9DB2C0';const step=wave.length/(W-PADL);for(let i=0;i<W-PADL;i++){let m=0;for(let k=Math.floor(i*step);k<(i+1)*step;k+=4)m=Math.max(m,Math.abs(wave[k]||0));g.fillRect(PADL+i,26-m*25,1,Math.max(1,m*50))}
+  lanes.forEach(([,t],n)=>{const y=62+44*n;if(!t){g.fillStyle='#5C788A';g.fillText('No timing for this clip',PADL+8,y+18);return}
+    g.save();g.beginPath();g.rect(PADL,y,W-PADL,36);g.clip();
+    t.forEach(([s,id],i)=>{const a=X(s-lead),b=X((t[i+1]?t[i+1][0]:dur+400)-lead);g.fillStyle=COLOR[id];g.fillRect(a,y,Math.max(1,b-a-1),36);if(id!==REST&&b-a>g.measureText(SHAPES[id]).width+4){g.fillStyle='#fff';g.fillText(SHAPES[id],a+3,y+18)}});g.restore()});
+  g.fillStyle='#29353D';g.fillRect(X(ms)-1,0,2,H);
+}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let lastF=performance.now();
+function frame(){
+  const ms=audio.currentTime*1000||0,lead=+$('lead').value,playing=!audio.paused&&!audio.ended,scrub=!playing&&clip&&ms>0&&!audio.ended&&!held&&pose==='idle';
+  const rig=view!=='guess',swap=view==='smooth',run=playing||scrub,W=+$('sm').value;
+  let st=pose,vT=BETWEEN[held]?REST:to12(held||OFF),vG=vT;
+  if(run){st='speaking';const c=view==='draft'?curTrack():timed12;vT=c?at(c,ms+lead):OFF;vG=guess?at(guess,ms+lead):OFF}
+  if(rig){const n=performance.now(),dt=Math.min(100,n-lastF),arm=run?calm?'speak1':['speak1','speak2','speak3'][Math.floor(ms/800)%3]:'idle';lastF=n;gD.pose(arm,dt);if(swap)gL.pose(arm,dt);
+    const tr=run?timed||[[0,REST]]:heldTrack,t=run?ms+lead:performance.now(),mix=mixAt(tr,t,W);gD.show(mix);vG=mix.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+    if(swap){vT=run?draftAt(tr,t):held||REST;gL.show([[vT,1]])}}
+  if(!swap&&gT)gT.set(st,vT);if(!rig&&gG)gG.set(st,vG);
+  const lab=v=>v?`${v} ${SHAPES[v]||BETWEEN[v]}`:'';$('nT').textContent=lab(vT);$('nG').textContent=lab(vG);
+  $('play').textContent=playing?'Pause':'Play';press($('poses'),st);press($('mouths'),held);tl.setAttribute('aria-valuenow',Math.round(ms));
+  draw(ms,lead);requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>[gT,gG].forEach(g=>g&&g.vm&&g.r.resizeDrawingSurfaceToCanvas()));
+setView(new URLSearchParams(location.search).get('view')||'draft');loadSample('en');frame();
+</script></body></html>

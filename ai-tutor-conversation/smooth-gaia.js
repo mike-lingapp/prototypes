@@ -1,4 +1,4 @@
-// Gaia with blended mouths. Outline, Draft and mixAt come from ../gaia-lip-sync/index.html (keep in step); the mouths from ../gaia-lip-sync/draft-mouths.js.
+// Gaia with blended mouths, shared by this prototype and ../gaia-lip-sync/. Mouths come from ../gaia-lip-sync/draft-mouths.js.
 // Added here: arm poses from Figma "Gaia poses" (39147:326556), 16 numbers = right arm curve, left arm curve, in that 320x260 frame.
 // SVG viewBox "63.44 90.8 320 260" gives the same size and position as the Figma frame.
 const REST=12;
