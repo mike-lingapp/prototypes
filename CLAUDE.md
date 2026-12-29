@@ -14,6 +14,7 @@ from branch `main` at https://mike-lingapp.github.io/prototypes/ (public repo; e
 | `streak-comeback/` | Streak comeback flow draft, single `index.html` |
 | `streak-comeback/v2/` | Streak comeback v2 (Streak Restore). Screens are Figma exports in `img/`; the dark/white foregrounds had their baked-in background removed so the Rive embers (`embers-bg-anim.riv`) show behind. Uses `../../ling-wrapped/rive.wasm` (CDN wasm + `embers-bg-anim.js`, a base64 copy of the .riv, when opened from Finder). The share card `img/share-card.png` has its number and caption removed; the streak number is drawn in HTML |
 | `streak-comeback/7-day/` | Concept B (7-day challenge) of Streak Restore. Own screens in `img/` (dark foregrounds exported from the frames' `outer-container` layer, navy removed). Reuses `../v2/img` and `../v2/embers-bg-anim.*`. `fg7-d1.png` is made from the day 2 art (no Figma frame yet); its text is drawn in HTML |
+| `ai-tutor-conversation/` | AI tutor conversation from Figma section `39114:243687`: tutor chat, start sheet, 7-step café order, completed. `script.js` holds the lines, draft romanisation and mouth timing (15-shape set); `audio/*.wav` are macOS placeholder voices (`g*` Gaia, `l*` learner tips). `smooth-gaia.js` = the blended-mouth engine copied from `gaia-lip-sync/index.html` (keep in step) plus Figma arm poses; mouths load from `../gaia-lip-sync/draft-mouths.js`. Mic and AI are simulated. Works from Finder |
 
 The old repo `mike-lingapp/ling-grammar-gym-test-2026` holds only redirect pages to this repo. Keep it.
 

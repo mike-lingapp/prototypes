@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>AI tutor conversation with Gaia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Thai+Looped:wght@400;600&amp;family=Poppins:wght@700&amp;family=Inter:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3d505c;--ink2:#5c788a;--ink3:#a3b6c2;--line:#e0e7eb;--high:#f9fafb;--low:#f0f3f5;--brand:#f90;--action:#009dff;--sec:#f5fbff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#e9eef1;color:var(--ink);font:400 16px/1.35 'Noto Sans','Noto Sans Thai Looped',system-ui,sans-serif;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px}
+p,h1,h2,h3{margin:0}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #7cc4f2;outline-offset:1px}
+img{display:block}.th{font-family:'Noto Sans Thai Looped','Noto Sans',sans-serif}.title{font:700 18px/1.5 Poppins,sans-serif}.grow{flex:1;min-width:0}
+#phone{position:relative;width:390px;height:844px;flex:none;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 0 0 10px #29353d,0 20px 60px #29353d44}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.status{position:relative;height:44px;flex:none}.status b{position:absolute;left:32px;top:14px;font:600 15px/18px Inter,sans-serif;letter-spacing:-.165px}
+.status img{position:absolute}.status i{position:absolute;right:19px;top:18.08px;width:18px;height:7.667px;border-radius:1.6px;background:var(--ink)}
+.home{height:21px;flex:none;position:relative}.home:after{content:'';position:absolute;bottom:8px;left:50%;width:139px;height:5px;margin-left:-69.5px;border-radius:9px;background:var(--ink)}
+.bar{height:8px;background:var(--low);flex:none;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#99d8ff;border-radius:0 9px 9px 0;transition:width .5s}
+.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.stroke{border:2px solid var(--line);background:#fff;width:48px;height:48px}
+/* conversation header */
+.top{display:flex;align-items:center;gap:10px;padding:8px 4px 0 16px;margin-bottom:8px}
+.goal{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--high);border-radius:16px;padding:12px}
+.goal b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goal span{color:var(--ink2)}
+/* scene */
+.scene{flex:1;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#3d505c33,#3d505c33),url(img/cafe.jpg) center/cover}
+#gaia{position:absolute;left:50%;top:50%;width:320px;height:260px;margin:-135px 0 0 -167px;overflow:visible}
+#gaia .body{animation:float 3.2s ease-in-out infinite alternate}#gaia .eyes{transform-origin:224px 208.8px;animation:blink 4.6s infinite}
+#gaia .armR,#gaia .armL{fill:none;stroke:#89cffa;stroke-width:10;stroke-linecap:round}
+@keyframes float{from{transform:translateY(-3px)}to{transform:translateY(4px)}}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+.dialog{position:absolute;left:16px;right:16px;bottom:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.sub{width:100%;background:#fff;border-radius:16px;padding:8px;text-align:center}.sub .th{font-weight:600}.rom{color:var(--action)}.src{font-size:14px;font-style:italic;color:var(--ink3)}
+.pill{background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:2px;padding-top:6px}.dots i{width:4px;height:4px;border-radius:50%;background:var(--ink2);animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+#chatDone{position:absolute;right:16px;top:0}
+/* bottom */
+.foot{flex:none;border-top:1px solid var(--line);background:#fff}
+.controls{margin:8px 16px 0;background:var(--high);border-radius:16px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+.controls .on{background:#3d505c29}
+#mic{width:64px;height:64px;border:2px solid var(--line);background:#fff;border-radius:16px;display:grid;place-items:center;flex:none}#mic:disabled{opacity:.4;cursor:default}
+.wave{display:flex;gap:8px;height:24px;align-items:center}.wave i{width:8px;height:8px;border-radius:4px;background:var(--action);animation:w1 2s infinite ease-in-out}.wave i:nth-child(2){animation-name:w2}.wave i:nth-child(3){animation-name:w3}
+@keyframes w1{0%,20%,40%{height:8px}30%,50%{height:10px}60%{height:24px}70%,80%{height:10px}90%,100%{height:8px}}
+@keyframes w2{0%{height:8px}10%,90%{height:18px}20%,40%{height:12px}30%,80%{height:20px}50%,70%{height:16px}60%{height:24px}100%{height:8px}}
+@keyframes w3{0%{height:8px}10%,90%{height:12px}20%,40%{height:9px}30%,80%{height:16px}50%,70%{height:12px}60%{height:24px}100%{height:8px}}
+.type{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 12px}
+.field{flex:1;min-width:0;height:40px;display:flex;align-items:center;gap:8px;padding-left:8px;background:var(--high);border:1px solid var(--line);border-radius:16px}
+.field input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font:inherit;font-size:14px;color:var(--ink);caret-color:var(--action)}.field input::placeholder{color:var(--ink3)}
+.send{width:40px;height:40px;margin:4px;border-radius:50%;background:#19a9ff;display:grid;place-items:center;flex:none}.send:disabled{opacity:.4;cursor:default}
+.done{padding:8px 16px 0;display:flex;flex-direction:column;gap:8px}
+.btn{display:block;width:100%;min-height:48px;border-radius:16px;font-weight:700;font-size:18px;line-height:1.5;text-align:center;color:var(--ink2)}.btn.main{background:var(--brand);color:#fff}.btn.out{border:2px solid var(--line)}
+#tips{position:absolute;left:16px;bottom:117px;width:292px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;z-index:2}
+#tips>img{position:absolute;left:19px;bottom:-18px}#tips b{display:block;font-weight:600;color:var(--brand)}#tips small{display:block;font-size:14px;line-height:1.5}
+#tips .th{font-weight:600;font-size:18px;line-height:1.6;margin-top:16px}#tips .rom{margin-top:4px}#tips .src{margin-top:8px;line-height:1.5}
+/* tutor chat */
+.head{display:flex;align-items:center;gap:8px;height:56px;padding:0 4px}
+.chat{flex:1;min-height:0;overflow:auto;padding:0 16px 8px;display:flex;flex-direction:column}.chat:before{content:'';flex:1}
+.msg{display:flex;gap:8px;padding-top:8px;padding-right:32px;align-items:flex-start}.msg.me{flex-direction:row-reverse;padding:8px 0 0 32px}.msg.more{padding-top:4px;padding-left:40px}
+.bub{background:var(--sec);border-radius:0 8px 8px 8px;padding:8px;max-width:255px;color:#003f66}.me .bub{background:var(--high);border-radius:8px 0 8px 8px}
+.bub small{display:block;font-size:14px;color:#006eb2}.me .bub small{color:var(--ink2)}.me .bub.rm small{font-size:16px;color:var(--ink)}
+.av{width:32px;height:32px;border-radius:50%;flex:none;overflow:hidden;background:#feeddf;position:relative}.av img{position:absolute;left:-12.44px;top:4.62px;width:56.89px;height:22.76px}.me .av{background:none}.me .av img{inset:0;width:32px;height:32px}
+.widget{margin:8px 0 0 40px;background:#fff4d9;border-radius:8px;padding:12px;display:flex;gap:12px;align-items:flex-start;text-align:left}
+.widget .pic{position:relative;width:56px;height:56px;flex:none}.pic img{position:absolute}
+.widget b{display:block;font-weight:600;font-size:12px;color:var(--brand)}.widget small{display:block;font-size:11px;line-height:1.5;color:var(--ink2)}.widget .stroke{border-color:#ffe7a6}
+.talk{margin:8px 16px 0;height:48px;border:2px solid var(--line);border-radius:16px;background:#fff;display:flex;gap:16px;align-items:center;justify-content:center;font-weight:700;color:var(--ink2);opacity:.5}
+/* sheets */
+#scrim{position:absolute;inset:0;background:#29353d80;z-index:5;display:flex;align-items:flex-end;animation:fade .2s}@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-height:calc(100% - 100px);background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,.8,.3,1);overflow:hidden}@keyframes up{from{transform:translateY(60%)}}
+.sheet.tall{height:704px}.grab{height:16px;flex:none;position:relative}.grab:after{content:'';position:absolute;left:50%;top:8px;width:32px;height:4px;margin-left:-16px;border-radius:4px;background:var(--line)}
+.sh{display:flex;align-items:center;min-height:56px;padding:0 16px;flex:none}.in{flex:1;min-height:0;overflow:auto;padding:0 16px}.acts{padding:16px 16px 0;display:flex;flex-direction:column;gap:8px;flex:none}
+.phrase{display:flex;gap:8px;align-items:center;background:var(--sec);border-radius:16px;padding:12px;margin-top:10px}.phrase .th{font-weight:600}.phrase small{display:block;font-size:14px;line-height:1.5;color:var(--ink2)}.phrase .src{margin-top:8px;line-height:1.5}
+.goals{padding:0 32px 16px}.goals .n{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:14px;line-height:1.5;color:var(--ink2)}.goals .bar{flex:1;border-radius:9px}.goals .bar i{border-radius:9px}
+.goals li{list-style:none;display:flex;align-items:center;gap:8px;padding:4px 12px;font-size:14px;line-height:1.5;color:var(--ink2)}.goals ul{margin:0;padding:0}.goals li span:first-child{width:24px;text-align:center}.goals .ok{color:var(--ink3);font-weight:600}.goals .now{color:var(--ink);font-weight:600}
+.lab{font-weight:700;font-size:18px;line-height:1.5;padding:24px 0 8px}.lab:first-child{padding-top:16px}
+.row{width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:12px 16px;background:var(--high);border-bottom:1px solid #fff}.row.a{border-radius:16px 16px 0 0}.row.z{border-radius:0 0 16px 16px;border:0}
+.sw{width:51px;height:31px;border-radius:99px;background:#3d505c1f;position:relative;transition:.2s}.sw:after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026;transition:.2s}[aria-checked=true] .sw{background:var(--brand)}[aria-checked=true] .sw:after{left:22px}
+#side{width:280px;font-size:14px;line-height:1.5;color:var(--ink2)}#side h1{font:700 20px/1.3 Poppins,sans-serif;color:var(--ink);margin-bottom:8px}#side button,#side label{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;margin-top:8px;background:#fff;border:1px solid #cbd5dc;border-radius:12px;font-weight:600;color:var(--ink);cursor:pointer}#side p+p{margin-top:12px}#side input{width:18px;height:18px;margin:0}#side a{color:#006eb2}
+@media(max-width:760px){#side{display:none}body{padding:16px}}
+@media(max-width:500px){body{padding:0;display:block;background:#fff}#phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}.status{display:none}.home{height:max(12px,env(safe-area-inset-bottom))}.home:after,#keys{display:none!important}#tips{bottom:calc(96px + max(12px,env(safe-area-inset-bottom)));max-width:calc(100% - 32px)}.field input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#gaia .body,#gaia .eyes,.sheet,#scrim{animation:none}}
+</style></head>
+<body>
+<div id="phone">
+  <section class="screen" id="chat" aria-label="Tutor chat">
+    <div class="status"><b>9:41</b><img src="img/sb-signal.svg" alt="" style="right:64.4px;top:16.6px"><img src="img/sb-wifi.svg" alt="" style="right:44px;top:16.4px"><img src="img/sb-battery.svg" alt="" style="right:14.5px;top:16.16px"><i></i></div>
+    <div class="head"><span class="icon"><img src="img/ic-close.svg" alt=""></span><h2 class="title">Meet Gaia</h2></div>
+    <div class="bar"><i style="width:16%"></i></div>
+    <div class="chat" id="chatList"></div>
+    <div class="foot"><div class="talk"><img src="img/ic-mic.svg" alt="" width="24" height="24">Tap to speak</div><div class="home" style="margin-top:8px"></div></div>
+  </section>
+
+  <section class="screen" id="conv" aria-label="Conversation" hidden>
+    <div class="status"><b>9:41</b><img src="img/sb-signal.svg" alt="" style="right:64.4px;top:16.6px"><img src="img/sb-wifi.svg" alt="" style="right:44px;top:16.4px"><img src="img/sb-battery.svg" alt="" style="right:14.5px;top:16.16px"><i></i></div>
+    <div class="top"><button class="goal" id="goal" aria-label="Conversation progress"><b>Order a drink in Thai</b><img src="img/ic-check.svg" alt="" id="allDone" hidden><span id="count">0/7</span><img src="img/ic-chevron-down.svg" alt=""></button>
+      <button class="icon" id="more" aria-label="Settings"><img src="img/ic-more.svg" alt=""></button></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="scene">
+      <svg id="gaia" viewBox="63.44 90.8 320 260" role="img" aria-label="Gaia"></svg>
+      <button class="icon stroke" id="chatDone" aria-label="Chat history" hidden><img src="img/ic-chat.svg" alt=""></button>
+      <div class="dialog"><div class="sub" id="sub" aria-live="polite" hidden></div><div class="pill" id="pill"></div></div>
+    </div>
+    <div class="foot">
+      <div id="fBar"><div class="controls">
+        <button class="icon" id="bTips" aria-label="Tips"><img src="img/ic-tips.svg" alt="" id="tipIcon"></button>
+        <button class="icon" id="bKeys" aria-label="Type your answer"><img src="img/ic-keyboard.svg" alt=""></button>
+        <button id="mic" aria-label="Talk"><img src="img/ic-mic.svg" alt="" id="micIcon"><span class="wave" id="wave" hidden><i></i><i></i><i></i></span></button>
+        <button class="icon" id="bChat" aria-label="Chat history"><img src="img/ic-chat.svg" alt=""></button>
+        <button class="icon" id="bEnd" aria-label="Finish conversation"><img src="img/ic-hangup.svg" alt=""></button></div><div class="home"></div></div>
+      <form id="fType" hidden><div class="type"><div class="field"><button type="button" id="hideKeys" aria-label="Hide keyboard"><img src="img/ic-keyboard-hide.svg" alt=""></button><input id="answer" aria-label="Your answer" placeholder="Type your answer." autocomplete="off" enterkeyhint="send"></div><button class="send" id="send" aria-label="Send" disabled><img src="img/ic-send.svg" alt=""></button></div><img id="keys" src="img/keyboard.png" width="390" height="336" alt=""></form>
+      <div id="fDone" hidden><div class="done"><p>Conversation completed</p><button class="btn main" id="cont">Continue</button></div><div class="home"></div></div>
+    </div>
+    <button id="tips" hidden aria-label="Hear this tip"></button>
+  </section>
+  <div id="scrim" hidden></div>
+</div>
+<aside id="side"><h1>Conversation with Gaia</h1>
+  <p>Tap the microphone, wait or tap again to send, and Gaia answers. The microphone is simulated: nothing is recorded, and any answer moves on.</p>
+  <button id="sAgain">Hear Gaia’s line again</button><label><input type="checkbox" id="slow"> Slow motion (half speed)</label><button id="sEnd">Jump to the last step</button><button id="sStart">Start over</button>
+  <p style="margin-top:16px">Placeholder voice. The romanisation is a draft.</p></aside>
+<audio id="audio" preload="auto"></audio>
+<script src="../gaia-lip-sync/draft-mouths.js"></script><script src="smooth-gaia.js"></script><script src="script.js"></script>
+<script>
+const $=id=>document.getElementById(id),G=window.GAIA_LINES,L=window.LEARNER_LINES,audio=$('audio');
+const GOALS=['Say hello','Say what drink they want','Say hot or iced','Say how sweet','Say the size','Pay or ask the price','Say thank you or goodbye'];
+const THINK=1300,RECORD=2600,NUDGE=8000; // ms. NUDGE is the app's silence time before the tip opens
+const set={rom:true,src:true,th:true};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const s={on:false,turn:'think',step:0,line:-1,log:[],typing:false,tips:false,sheet:null,result:'start'};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Gaia ---------- */
+const gaia=new Draft($('gaia'),'T');
+let talk=null,last=performance.now(); // talk: {line, t0 (clock start), rate, end}
+function mouthTime(now){ // smooth clock, pulled back to the audio when they drift apart
+  let t=(now-talk.t0)*talk.rate;
+  if(talk.sound){if(audio.paused||audio.ended)return talk.held??t;const a=audio.currentTime*1000;const off=t-a,fix=Math.abs(off)>90?off:off*.08;talk.t0+=fix/talk.rate;t-=fix;talk.held=t}
+  return t;
+}
+function poseNow(ms){
+  if(talk){if(calm)return'speak1';const id=talk.line.id;if((id==='g1'&&ms<1250)||id==='g8')return Math.floor(ms/320)%2?'wave2':'wave1';return['speak1','speak2','speak3'][Math.floor(ms/800)%3]}
+  return s.turn==='rec'?'listen':s.turn==='think'?'think':'idle';
+}
+function frame(now){
+  const dt=Math.min(100,now-last);last=now;let ms=0;
+  if(talk){ms=Math.max(0,mouthTime(now));gaia.show(mixAt(talk.line.track,ms,80))}else gaia.show([[REST,1]]);
+  gaia.pose(poseNow(ms),dt);requestAnimationFrame(frame);
+}
+/* Speak a line, then call next. A newer say() or hush() cancels the old one. */
+function hush(){if(talk){clearTimeout(talk.timer);talk=null}audio.onended=null;audio.pause()}
+function say(line,next){
+  hush();const rate=$('slow').checked?.5:1,me=talk={line,t0:performance.now(),rate,sound:false};
+  const end=()=>{if(talk!==me)return;clearTimeout(me.timer);talk=null;draw();next&&next()};
+  audio.src=`audio/${line.id}.wav`;audio.defaultPlaybackRate=audio.playbackRate=rate;audio.preservesPitch=true;audio.onended=end;
+  me.timer=setTimeout(end,line.dur/rate+2500); // safety net if the sound never ends
+  audio.play().then(()=>{if(talk===me){me.sound=true;me.t0=performance.now()-audio.currentTime*1000/rate}}).catch(()=>{if(talk===me){clearTimeout(me.timer);me.t0=performance.now();me.timer=setTimeout(end,line.dur/rate)}});
+}
+
+/* ---------- Flow ---------- */
+let timer=0,nudge=0,nudged=false;
+const wait=(ms,f)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
+function start(){stop();Object.assign(s,{on:true,turn:'think',step:0,line:-1,log:[],typing:false,tips:false,sheet:null});draw();wait(THINK,()=>gaiaSays(0))}
+function stop(){clearTimeout(timer);clearTimeout(nudge);hush();s.on=false}
+function gaiaSays(i){s.line=i;s.turn='gaia';nudged=false;s.log.push({g:1,...G[i]});say(G[i],()=>{s.turn=i===G.length-1?'done':'you';draw()});draw()}
+function record(){if(s.turn==='gaia'||talk)hush();clearTimeout(nudge);s.turn='rec';s.tips=false;draw();wait(RECORD,()=>answer())}
+function answer(text){
+  hush();clearTimeout(nudge);s.log.push(text?{th:text}:L[s.step]);s.step++;s.turn='think';s.tips=false;draw();wait(THINK,()=>gaiaSays(s.step));
+}
+function armNudge(){clearTimeout(nudge);if(s.on&&s.turn==='you'&&!s.sheet&&!s.typing&&!s.tips&&!nudged&&!talk)nudge=setTimeout(()=>{nudged=true;s.tips=true;draw()},NUDGE)}
+function leave(result){stop();s.sheet=null;s.result=result;draw()}
+
+/* ---------- Drawing ---------- */
+const av=g=>`<span class="av"><img src="img/avatar-${g?'gaia.svg':'ling.png'}" alt=""></span>`;
+const bubble=m=>`<div class="msg ${m.g?'':'me'}">${av(m.g)}<div class="bub"><span class="th">${esc(m.th)}</span>${m.en?`<small>${esc(m.en)}</small>`:''}</div></div>`;
+const text=(l,c='th')=>(set.th?`<p class="${c}" lang="th">${l.th}</p>`:'')+(set.rom?`<p class="rom">${l.rom}</p>`:'')+(set.src?`<p class="src">(${l.en})</p>`:'');
+function draw(){
+  $('chat').hidden=s.on;$('conv').hidden=!s.on;
+  if(s.on){
+    const done=s.turn==='done',l=G[s.line];
+    $('count').textContent=s.step+'/7';$('allDone').hidden=s.step<7;$('prog').style.width=s.step/7*100+'%';
+    $('sub').hidden=!l||!(set.th||set.rom||set.src);if(l){const h=text(l);if($('sub').dataset.h!==h){$('sub').innerHTML=h;$('sub').dataset.h=h}}
+    $('pill').hidden=done;const p=s.turn==='think'?'Gaia is thinking<span class="dots"><i></i><i></i><i></i></span>':s.turn==='rec'?'Listening… Press again to stop.':s.typing?'Type your answer.':'Press the microphone button to talk.';if($('pill').dataset.h!==p){$('pill').innerHTML=p;$('pill').dataset.h=p}
+    $('fDone').hidden=$('chatDone').hidden=!done;$('fType').hidden=done||!s.typing;$('fBar').hidden=done||s.typing;
+    const rec=s.turn==='rec';$('micIcon').hidden=rec;$('wave').hidden=!rec;$('mic').disabled=s.turn==='think'||s.step>6;$('mic').setAttribute('aria-label',rec?'Send':'Talk');
+    const tip=s.tips&&!done&&!s.typing&&L[s.step];$('tips').hidden=!tip;$('bTips').classList.toggle('on',!!tip);$('tipIcon').src=`img/ic-tips${tip?'-active':''}.svg`;
+    if(tip)$('tips').innerHTML=`<b>Your turn!</b><small>You could say:</small>${text(tip)}<img src="img/tip-tail.svg" alt="">`;
+    canSend();
+  }else{
+    const w={start:'<span class="icon stroke"><img src="img/ic-play.svg" alt=""></span>',done:'<img src="img/ic-check-green.svg" alt="Completed" style="align-self:center;margin:2px">',skipped:''}[s.result];
+    $('chatList').innerHTML=`<div class="msg">${av(1)}<div class="bub">You got it right! Let’s practice another word.</div></div><div class="msg more"><div class="bub">Listen and repeat with me afterwards.</div></div>
+      <div class="msg me">${av(0)}<div class="bub rm"><span class="th" lang="th">สวัสดีค่ะ สบายดีไหมคะ?</span><small>Sà-wàt-dee khâ, sà-baai dee mái khá?</small></div></div>
+      <div class="msg">${av(1)}<div class="bub">Well done! Let’s practice with a short conversation?</div></div>
+      <button class="widget" id="widget"><span class="pic"><img src="img/widget-cards.svg" alt="" style="left:.77px;top:.77px"><img src="img/widget-mug.svg" alt="" style="left:29px;top:12px"></span><span class="grow"><b>Conversation</b>Order a drink in Thai${s.result==='skipped'?'<small>Skipped</small>':''}</span>${w}</button>
+      ${s.result==='done'?`<div class="msg">${av(1)}<div class="bub">Conversation completed. You are doing great!</div></div>`:''}`;
+    $('widget').onclick=()=>open('start');
+  }
+  sheet();armNudge();
+}
+const grab='<div class="grab"></div>',home='<div class="home"></div>',btn=(a,t,c='')=>`<button class="btn ${c}" data-a="${a}">${t}</button>`;
+const SHEETS={
+  start:()=>`<div class="sheet tall">${grab}<div class="sh title">Let’s practice</div><div class="in" style="padding-top:16px"><h3 class="title">Order a drink in Thai</h3><p style="margin:10px 0 8px">Say hello, order your drink, choose hot or iced, how sweet and the size, then pay.</p><p style="font-weight:700;font-size:14px;line-height:1.5;color:var(--ink2)">You will use:</p>${[1,2,3].map(i=>`<div class="phrase"><div class="grow"><p class="th" lang="th">${L[i].th}</p><small>${L[i].rom}</small><p class="src">(${L[i].en})</p></div><button class="icon stroke" data-a="hear" data-i="${i}" aria-label="Listen"><img src="img/ic-sound.svg" alt=""></button></div>`).join('')}<div style="height:8px"></div></div><div class="acts" style="border-top:1px solid var(--line)">${btn('go','Start practice','main')}${btn('skip','Skip for now')}${home}</div></div>`,
+  goals:()=>`<div class="sheet">${grab}<div class="goals" style="padding-top:16px"><h3 class="title">Conversation progress</h3><div class="n"><div class="bar"><i style="width:${s.step/7*100}%"></i></div>${s.step}/7</div><ul>${GOALS.map((g,i)=>`<li class="${i<s.step?'ok':i===s.step?'now':''}"><span>${i+1}</span><span class="grow">${g}</span>${i<s.step?'<img src="img/ic-check.svg" alt="Done">':''}</li>`).join('')}</ul></div><div class="acts" style="padding-top:32px">${btn('close','Close')}${home}</div></div>`,
+  finish:()=>`<div class="sheet">${grab}<div class="sh title">Finish conversation?</div><div class="in" style="padding-bottom:16px;flex:none">End this conversation and return to the tutor chat?</div><div class="acts">${btn('end','End conversation','main')}${btn('close','Cancel')}${home}</div></div>`,
+  history:()=>`<div class="sheet tall">${grab}<div class="sh title" style="padding:0 4px;gap:8px"><button class="icon" data-a="close" aria-label="Close"><img src="img/ic-close.svg" alt=""></button>Conversation</div><div class="chat" id="hist">${s.log.map(bubble).join('')}</div>${home}</div>`,
+  settings:()=>{const r=(k,t,i,c)=>`<button class="row ${c}" role="switch" aria-checked="${set[k]}" data-a="set" data-k="${k}"><img src="img/ic-${i}.svg" alt=""><span class="grow">${t}</span><span class="sw"></span></button>`;
+    return`<div class="sheet tall">${grab}<div class="in"><p class="lab" style="padding-top:32px">Settings</p>${r('rom','Romanization','romanization','a')}${r('src','Source','source','')}${r('th','Target','target','z')}<p class="lab">Content</p><button class="row a" data-a="history"><span class="grow">Chat history</span><img src="img/ic-chevron-fwd.svg" alt=""></button><div class="row z" style="color:var(--ink3)"><span class="grow">Report an error</span><img src="img/ic-chevron-fwd.svg" alt="" style="opacity:.4"></div><p class="lab">End session</p>${btn('finish','Quit','out')}</div>${home}</div>`}
+};
+let shown=null;
+function sheet(){const el=$('scrim');el.hidden=!s.sheet;if(!s.sheet){shown=null;el.innerHTML='';return}
+  const same=shown===s.sheet;if(same&&s.sheet!=='settings'&&s.sheet!=='goals')return;const top=same?el.querySelector('.in')?.scrollTop:0;
+  el.innerHTML=SHEETS[s.sheet]();if(same){el.firstChild.style.animation='none';const i=el.querySelector('.in');if(i)i.scrollTop=top}shown=s.sheet;const h=$('hist');if(h)h.scrollTop=1e6}
+function open(name){s.sheet=name;s.tips=false;draw()}
+$('scrim').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b){if(e.target===$('scrim')){if(!s.on)hush();s.sheet=null;draw()}return}
+  const a=b.dataset.a;
+  if(a==='go')start();else if(a==='skip')leave('skipped');else if(a==='end')leave(s.turn==='done'?'done':'skipped');else if(a==='hear')say(L[b.dataset.i]);
+  else if(a==='set'){set[b.dataset.k]=!set[b.dataset.k];draw();document.querySelector(`[data-k=${b.dataset.k}]`).focus()}
+  else if(a==='close'){s.sheet=null;draw()}else open(a);
+};
+$('goal').onclick=()=>open('goals');$('more').onclick=()=>open('settings');$('bChat').onclick=$('chatDone').onclick=()=>open('history');$('bEnd').onclick=()=>open('finish');
+$('bTips').onclick=()=>{s.tips=!s.tips;nudged=true;draw()};
+$('tips').onclick=()=>{if(s.turn==='you')say(L[s.step])};
+$('mic').onclick=()=>s.turn==='rec'?answer():record();
+$('bKeys').onclick=()=>{if(s.turn==='rec'){clearTimeout(timer);s.turn='you'}s.typing=true;s.tips=false;draw();$('answer').focus()};
+$('hideKeys').onclick=()=>{s.typing=false;draw()};
+const canSend=()=>{$('send').disabled=!$('answer').value.trim()||s.turn==='think'||s.step>6};$('answer').oninput=canSend;
+$('fType').onsubmit=e=>{e.preventDefault();canSend();if($('send').disabled)return;const v=$('answer').value.trim();$('answer').value='';answer(v)};
+$('cont').onclick=()=>leave('done');
+document.onkeydown=e=>{if(e.key==='Escape'&&s.sheet){s.sheet=null;draw()}};
+/* side panel */
+$('sAgain').onclick=()=>{if(s.on&&s.line>=0&&(s.turn==='you'||s.turn==='done'))say(G[s.line],()=>draw())};
+$('sEnd').onclick=()=>{stop();Object.assign(s,{on:true,step:6,sheet:null,typing:false,tips:false,log:[]});for(let i=0;i<6;i++)s.log.push({g:1,...G[i]},L[i]);gaiaSays(6)};
+$('sStart').onclick=()=>{stop();s.result='start';s.sheet='start';draw()};
+s.sheet='start';draw();requestAnimationFrame(frame);
+</script></body></html>
